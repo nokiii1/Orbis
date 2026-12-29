@@ -1,1 +1,104 @@
-
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ORBIS — 등반자 안내 기록</title><style>@import url('https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css');*{box-sizing:border-box}body{margin:0;background:#090b17;color:#e5e5f5;font:14px/1.8 Galmuri11,monospace;background-image:radial-gradient(ellipse at 50% 0,#242343,transparent 65%)}header,main,footer{max-width:1050px;margin:auto;padding:24px}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #34334d}a{color:inherit;text-decoration:none}nav{display:flex;gap:18px;color:#aaa9c5}.hero{text-align:center;padding:85px 0 60px}.hero h1{font:clamp(48px,12vw,100px)/1 Georgia,serif;letter-spacing:.15em;margin:20px 0;color:#e9e1ff;text-shadow:0 0 35px #8c77dd}.muted,small{color:#a7a6c0}.eyebrow{color:#b9a4f2;letter-spacing:.2em;font-size:12px}.hero p{margin:12px auto 28px}.btn,button,input{font:inherit;color:inherit;border:1px solid #454362;background:#15172b;border-radius:5px;padding:10px 14px}button,.btn{cursor:pointer}button:hover,.btn:hover,button.active{border-color:#b9a4f2;background:#29233e}section{margin:50px 0}h2{font-size:20px;letter-spacing:.08em}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.card{background:#121426;border:1px solid #34334d;border-radius:8px;padding:18px}.card strong{display:block;font-size:17px}.zone{border-left:3px solid var(--c)}.filters{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}input{width:100%}.floor{display:flex;gap:12px;align-items:center;text-align:left;width:100%;padding:14px}.floor b{color:var(--c);min-width:45px}.floor span{flex:1}.floor small{font-size:11px}.floor.safe{border-color:#477f75}.floor.special{border-color:#ad8a53}dialog{background:#141629;color:#eee;border:1px solid #77709e;border-radius:10px;width:min(560px,92vw);padding:24px;max-height:85vh}dialog::backdrop{background:#000b}dialog h2{margin-top:0}details{margin-top:16px;border-top:1px solid #454362;padding-top:12px}summary{cursor:pointer;color:#c5b3ff}footer{text-align:center;color:#777992;border-top:1px solid #34334d}@media(max-width:550px){header{display:block}nav{margin-top:10px;flex-wrap:wrap}.hero{padding:55px 0}.floor{gap:8px}.floor small{max-width:85px}}</style></head><body><header><a href="#">✦ ORBIS SYSTEM</a><nav><a href="#world">세계관</a><a href="#cities">거점도시</a><a href="#archive">층별 도감</a></nav></header><main><div class="hero"><div class="eyebrow">✧ CLIMBER ACCESS GRANTED ✧</div><h1>ORBIS</h1><div>탑에서 살아남기 시뮬레이터</div><p class="muted">새로운 세계에 오신 것을 환영합니다, 등반자님.<br>당신은 어디까지 올라갈 수 있습니까?</p><a class="btn" href="#archive">등반 기록 열람 ↗</a></div><section id="world"><div class="eyebrow">01 / WORLD GUIDE</div><h2>오르비스의 구역</h2><p class="muted">권장 레벨은 난이도 기준이며, 별도 제한이 명시된 층을 제외하면 강제 입장 조건이 아닙니다.</p><div class="grid" id="zones"></div></section><section id="cities"><div class="eyebrow">02 / SAFE ZONES</div><h2>절대 안전 거점도시</h2><div class="grid" id="citygrid"></div></section><section id="archive"><div class="eyebrow">03 / FLOOR ARCHIVE</div><h2>층별 기록 도감</h2><p class="muted">공식 기록 01F — 99F · 층을 선택하여 상세 기록을 확인하세요.</p><input id="search" placeholder="층수, 층 이름, 보스 검색…" aria-label="층 검색"><div class="filters" id="filters"></div><div id="count" class="muted"></div><div class="grid" id="floors"></div></section></main><footer>✦ ORBIS · 등반자 열람용 기록 시스템 ✦</footer><dialog id="modal"><button style="float:right" onclick="this.closest('dialog').close()">닫기 ×</button><div id="detail"></div></dialog><script>
+const zones=[['입문자',1,5,'1~10','#8cc6ab'],['초보자',6,20,'10~38','#83bce0'],['숙련자',21,40,'38~76','#a3a9ee'],['상급자',41,60,'76~114','#bd9ce6'],['정점',61,80,'114~150 이상','#e2bd79'],['심연',81,99,'150 이상','#d98b9c']];
+const cities={1:['에르디아','정착 · 생활 · 신규 편입자 등록','중앙광장, 세레스 길드, 중앙시장, 대장간 거리, 여관가, 치료소, 소환 초원, 승강장'],20:['이그나르','제작 · 장비 · 거래','대장간 지구, 공방 거리, 유니온 길드 본부, 대시장, 거래소'],40:['네레이아','지식 · 기록 · 정보 · 연구','수중 돔, 중앙 대도서관, 기록·지도 지구, 감정소, 연구시설'],60:['루미에르','치유 · 정화 · 회복','중앙 대신전, 대치료원, 정화시설, 약초정원, 성역 시장'],80:['발테리온','최종 보급 · 심연 원정','최후의 성채, 심연의 관문, 원정대 지구, 최고급 보급시장, 추모의 벽']};
+const raw=`에르디아|
+슬라임 평원|엘름|초원·언덕·연못|그린 슬라임·블루 슬라임|미끄럼·점액|분열된 슬라임 우선 처리
+늑대 초원|바르칸|높은 풀·숲·구릉|슬라임·어린 늑대·회색 늑대|기습·포위|지형을 등져 포위 방지
+바람 절벽|세르아크|절벽·돌계단·산길|절벽새·바람깃·어린 맹금류|강풍·추락|급강하 후 착지 틈 공격
+고블린 요새|그라벨|목책·망루·폐허|고블린 전사·궁수·정찰병·주술사|함정·매복·증원|정찰병·망루 선제 처리, 인정 가능
+안개 습지|프로기|안개·갈대·늪|머드 슬라임·독늪개구리·습지 거머리·늪 악어|독·출혈|독 저항 준비
+버려진 마을|에드란|폐가·광장·우물|떠도는 시체·해골병사·저주받은 들개·망령|매복·추적|방패 반격 후 공격, 인정 가능
+붉은 협곡|카르독|붉은 암벽·채석장|화염도마뱀·붉은 바위전갈·협곡 뱀·암석 골렘|고온·낙석|관절 집중 공격
+균사의 숲|세르마|거대 버섯·형광 균사|포자버섯·독나방·균사 괴물·기생충 군체|독·마비·환각·감염|포자 발생 지점과 균사 핵 제거
+검은 성채|리오르|하르벨의 검은 석조 성채|갑옷 망령·흑철 창병·석상 가디언·마력 포탑|다수전·장기전|병력 제거 후 자세 전환 대응
+수정 동굴|아르딘
+얼어붙은 호수|네르바
+사막 유적|카시르
+거목의 숲|엘로엔
+침수된 신전|세이렌|||익사·수압|수중호흡 수단 사실상 필수
+천둥 평원|라제온
+유리 사막|스카르
+잿빛 공동묘지|모르딘
+거인의 계단|타르곤
+이그나르|
+침엽수 설원|칼베른
+독충 밀림|자르키스
+백골 황야|오르덴
+붉은 늪|메르카
+육벽의 도시|오르가스
+재의 골짜기|브라곤
+비명의 협곡|세르딘
+청록 습곡지|테르만
+무너진 송전 평야|칼리온
+침묵한 도시|아르카논
+백장미 왕국|에르반
+성녀국의 폐허|세라피온
+황금 사막 제국|라시드
+마도학원 도시|아르켈
+장미 궁정|로제타
+비 내리는 폐도시|엘시온
+침몰한 회랑|메르칸
+푸른 심해정원|카르메아
+기록의 해구|오르시스
+네레이아|
+백설 고원|카르엔
+빙하 협곡|베르키스
+서리수림|엘드라
+침묵의 수도원|오르벤
+백빙 궁전|세르디안
+검은 화산지대|바르칸트
+용암 동굴|그라돈
+잿빛 분화구|모르가스
+불타는 제단|세르카
+천공 군도|아르베온
+무너진 석문도시|테르칸
+태양의 회랑|솔레아스
+지하 왕묘|네크란
+별 관측도시|아스트리온
+잊힌 원형극장|바르체르
+붕괴한 신정도시|세라곤
+황혼의 수도|벨리오스
+봉인의 성역|카르멜
+순례자의 계단|아르디스
+루미에르|
+붉은 전장|라그나
+철혈 요새|드라비스
+사냥왕의 숲|케르하트
+무너진 투기장|자하르
+왕들의 전쟁터|벨가론
+흑백의 왕좌|킹
+가면무도회|마스카라||||2인 이상의 짝수 파티만 입장 가능
+거울의 미궁|미레아스
+붉은 카드의 궁정|카르디아
+운명의 극장|에스텔
+은월의 경계림|에일론
+불타는 수해|시르카
+백은 성채|라에른
+흑월의 수도|모르베인
+최후의 전장|아르카엘
+백염 사막|살카론
+중력의 협곡|그라비온
+폭풍해|네르시스
+증명의 대지|아르데온||||파티원 전원 최소 Lv.150 필수
+발테리온|
+검은 항구|모르칸
+잠들지 않는 도시|세레니아
+황금묘도|오르펜
+붉은 성도|라자르
+밤의 왕국|네르가일
+종의 도시|벨로르
+장례도시|모르티아
+광대의 왕국|피에로
+시계궁정|크로노스
+악마공국|아자젤
+타락의 성채|루시퍼
+심연의 서고|리브라
+백색 거울미궁|카피캣
+선택의 법정|저지
+영원의 정원|세레인
+종말의 전장|발가르
+최후의 사냥터|프레데터
+종착역|
+백지의 세계|`;
+const data=raw.split('\n').map((s,i)=>({n:i+1,a:s.split('|')}));const zone=n=>zones.find(z=>n>=z[1]&&n<=z[2]);function lv(n){if(cities[n])return '안전지대';if(n>=98)return '특수 구간';if(n===79)return '최소 Lv.150';if(n>=81)return 'Lv.'+(150+2*(n-81))+' 이상';if(n<=5)return 'Lv.'+['','', '1~3','3~5','5~8','8~10'][n];let x=n<20?10+2*(n-6):n<40?38+2*(n-21):n<60?76+2*(n-41):114+2*(n-61);return `Lv.${x}~${x+2}`}
+let selected=-1;const $=id=>document.getElementById(id);$('zones').innerHTML=zones.map(z=>`<div class="card zone" style="--c:${z[4]}"><small>${z[1]}F — ${z[2]}F</small><strong>${z[0]}의 구역</strong><span>Lv.${z[3]}</span></div>`).join('');$('citygrid').innerHTML=Object.entries(cities).map(([n,c])=>`<button class="card" style="text-align:left" onclick="show(${n})"><small>✧ ${n}F · SAFE ZONE</small><strong>${c[0]}</strong>${c[1]}</button>`).join('');$('filters').innerHTML=['전체',...zones.map(z=>z[0])].map((s,i)=>`<button onclick="filter(${i-1})">${s}</button>`).join('');function filter(i){selected=i;render()}function render(){let q=$('search').value.trim().toLowerCase();let rows=data.filter(d=>(selected===-1||zone(d.n)===zones[selected])&&(`${d.n}층 ${d.n}F ${d.a.join(' ')}`).toLowerCase().includes(q));$('count').textContent=rows.length+'개 기록';$('filters').querySelectorAll('button').forEach((b,i)=>b.classList.toggle('active',i===selected+1));$('floors').innerHTML=rows.map(d=>`<button class="floor ${cities[d.n]?'safe':d.n>=98||d.n===79?'special':''}" style="--c:${zone(d.n)[4]}" onclick="show(${d.n})"><b>${String(d.n).padStart(2,'0')}F</b><span>${d.a[0]}</span><small>${lv(d.n)}</small></button>`).join('')}function show(n){let [name,boss,terrain,mobs,risk,tactic]=data[n-1].a,c=cities[n];$('detail').innerHTML=`<div class="eyebrow">${n}F / ${zone(n)[0]}의 구역</div><h2>${name}</h2><p>${lv(n)}</p>`+(c?`<p>${c[1]}</p><p>${c[2]}</p>`:`${boss?`<p>보스 · 지배자 《${boss}》</p>`:'<p>일반 보스 없음</p>'}${terrain?`<p>지형: ${terrain}</p>`:''}${mobs?`<p>몬스터: ${mobs}</p>`:''}${risk?`<p>위험요소: ${risk}</p>`:''}${tactic?`<details><summary>공략 정보 열람 (스포일러)</summary><p>${tactic}</p></details>`:'<p class="muted">상세 기록은 추후 추가 예정입니다.</p>'}`);$('modal').showModal()}$('search').addEventListener('input',render);render();</script></body></html>
