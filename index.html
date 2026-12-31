@@ -1,7 +1,196 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ORBIS — 등반자 안내 기록</title><style>@import url('https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css');*{box-sizing:border-box}body{margin:0;background:#090b17;color:#e5e5f5;font:14px/1.8 Galmuri11,monospace;background-image:radial-gradient(ellipse at 50% 0,#242343,transparent 65%)}header,main,footer{max-width:1050px;margin:auto;padding:24px}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #34334d}a{color:inherit;text-decoration:none}nav{display:flex;gap:18px;color:#aaa9c5}.hero{text-align:center;padding:85px 0 60px}.hero h1{font:clamp(48px,12vw,100px)/1 Georgia,serif;letter-spacing:.15em;margin:20px 0;color:#e9e1ff;text-shadow:0 0 35px #8c77dd}.muted,small{color:#a7a6c0}.eyebrow{color:#b9a4f2;letter-spacing:.2em;font-size:12px}.hero p{margin:12px auto 28px}.btn,button,input{font:inherit;color:inherit;border:1px solid #454362;background:#15172b;border-radius:5px;padding:10px 14px}button,.btn{cursor:pointer}button:hover,.btn:hover,button.active{border-color:#b9a4f2;background:#29233e}section{margin:50px 0}h2{font-size:20px;letter-spacing:.08em}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.card{background:#121426;border:1px solid #34334d;border-radius:8px;padding:18px}.card strong{display:block;font-size:17px}.zone{border-left:3px solid var(--c)}.filters{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}input{width:100%}.floor{display:flex;gap:12px;align-items:center;text-align:left;width:100%;padding:14px}.floor b{color:var(--c);min-width:45px}.floor span{flex:1}.floor small{font-size:11px}.floor.safe{border-color:#477f75}.floor.special{border-color:#ad8a53}dialog{background:#141629;color:#eee;border:1px solid #77709e;border-radius:10px;width:min(560px,92vw);padding:24px;max-height:85vh}dialog::backdrop{background:#000b}dialog h2{margin-top:0}details{margin-top:16px;border-top:1px solid #454362;padding-top:12px}summary{cursor:pointer;color:#c5b3ff}footer{text-align:center;color:#777992;border-top:1px solid #34334d}@media(max-width:550px){header{display:block}nav{margin-top:10px;flex-wrap:wrap}.hero{padding:55px 0}.floor{gap:8px}.floor small{max-width:85px}}</style></head><body><header><a href="#">✦ ORBIS SYSTEM</a><nav><a href="#world">세계관</a><a href="#cities">거점도시</a><a href="#archive">층별 도감</a></nav></header><main><div class="hero"><div class="eyebrow">✧ CLIMBER ACCESS GRANTED ✧</div><h1>ORBIS</h1><div>탑에서 살아남기 시뮬레이터</div><p class="muted">새로운 세계에 오신 것을 환영합니다, 등반자님.<br>당신은 어디까지 올라갈 수 있습니까?</p><a class="btn" href="#archive">등반 기록 열람 ↗</a></div><section id="world"><div class="eyebrow">01 / WORLD GUIDE</div><h2>오르비스의 구역</h2><p class="muted">권장 레벨은 난이도 기준이며, 별도 제한이 명시된 층을 제외하면 강제 입장 조건이 아닙니다.</p><div class="grid" id="zones"></div></section><section id="cities"><div class="eyebrow">02 / SAFE ZONES</div><h2>절대 안전 거점도시</h2><div class="grid" id="citygrid"></div></section><section id="archive"><div class="eyebrow">03 / FLOOR ARCHIVE</div><h2>층별 기록 도감</h2><p class="muted">공식 기록 01F — 99F · 층을 선택하여 상세 기록을 확인하세요.</p><input id="search" placeholder="층수, 층 이름, 보스 검색…" aria-label="층 검색"><div class="filters" id="filters"></div><div id="count" class="muted"></div><div class="grid" id="floors"></div></section></main><footer>✦ ORBIS · 등반자 열람용 기록 시스템 ✦</footer><dialog id="modal"><button style="float:right" onclick="this.closest('dialog').close()">닫기 ×</button><div id="detail"></div></dialog><script>
-const zones=[['입문자',1,5,'1~10','#8cc6ab'],['초보자',6,20,'10~38','#83bce0'],['숙련자',21,40,'38~76','#a3a9ee'],['상급자',41,60,'76~114','#bd9ce6'],['정점',61,80,'114~150 이상','#e2bd79'],['심연',81,99,'150 이상','#d98b9c']];
-const cities={1:['에르디아','정착 · 생활 · 신규 편입자 등록','중앙광장, 세레스 길드, 중앙시장, 대장간 거리, 여관가, 치료소, 소환 초원, 승강장'],20:['이그나르','제작 · 장비 · 거래','대장간 지구, 공방 거리, 유니온 길드 본부, 대시장, 거래소'],40:['네레이아','지식 · 기록 · 정보 · 연구','수중 돔, 중앙 대도서관, 기록·지도 지구, 감정소, 연구시설'],60:['루미에르','치유 · 정화 · 회복','중앙 대신전, 대치료원, 정화시설, 약초정원, 성역 시장'],80:['발테리온','최종 보급 · 심연 원정','최후의 성채, 심연의 관문, 원정대 지구, 최고급 보급시장, 추모의 벽']};
-const raw=`에르디아|
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ORBIS — 등반자 안내 기록</title>
+<meta name="theme-color" content="#090f19">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Oxanium:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap');
+@font-face{font-family:'87MM';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2201@1.0/87MMILSANG-Oblique.woff2') format('woff2');font-display:swap}
+:root{--bg:#090f19;--panel:#101a27;--line:#253a4c;--muted:#9cabbc;--fg:#eaf1f6;--cyan:#8de4ed;--accent:#8de4ed;--rgb:141,228,237;--display:Oxanium,'87MM','Noto Sans KR',sans-serif;--body:'Noto Sans KR',system-ui,sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;color-scheme:dark}
+body{margin:0;background:radial-gradient(ellipse at 78% 0%,#102834 0%,transparent 37%),var(--bg);font-family:var(--body);color:var(--fg);min-height:100vh}
+button,input,select{font:inherit}button{color:inherit;cursor:pointer}button:disabled{cursor:default}a{color:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--cyan);outline-offset:4px}
+button{border:0;background:none}h1,h2,h3,p{margin:0}h1,h2,h3{word-break:keep-all}p{line-height:1.8}
+img{display:block;width:100%;height:100%;object-fit:cover}
+.hidden{display:none!important}
+.muted{color:var(--muted)}.num{font-family:var(--display);font-variant-numeric:tabular-nums}
+#app{width:min(1450px,100%);margin:auto;padding:0 48px 48px}
+.topbar{height:82px;display:flex;align-items:center;gap:38px;border-bottom:1px solid #294150;position:sticky;top:0;z-index:30;background:#090f19ee;backdrop-filter:blur(16px);margin:0 -48px;padding:0 48px}
+.brand{display:flex;align-items:center;gap:12px;flex-shrink:0;text-align:left;padding:0}
+.orb{width:39px;height:39px;border:1px solid #73d8e9;border-radius:50%;position:relative;background:radial-gradient(circle,#315f72,#101b29 70%);display:grid;place-items:center;box-shadow:0 0 16px #69d7ea25}
+.orb:after{content:'';position:absolute;inset:5px;border:1px dashed #76ddee8c;border-radius:50%}.orb span{font-size:20px;color:#cdfcff;z-index:1}
+.brand strong{font:800 25px/1 var(--display);letter-spacing:.14em;color:#e7ffff}.brand small{display:block;font:600 9px var(--display);color:#82afbd;letter-spacing:.16em;margin-top:4px}
+.nav{display:flex;align-items:stretch;height:100%;gap:8px;flex:1}
+.nav button{position:relative;padding:0 15px;color:#9bacbd;font:700 12px var(--display);letter-spacing:.045em;white-space:nowrap}
+.nav button.active{color:#b7f6fb}.nav button.active:after{content:'';position:absolute;inset:auto 11px 0;height:2px;background:#a1f5ff;box-shadow:0 0 12px #74eafa}
+.nav button:hover{color:#fff}.nav button small{display:block;font:500 10px var(--body);letter-spacing:0;margin-top:4px;color:inherit}
+.header-end{display:flex;gap:9px;align-items:center;white-space:nowrap;color:#a8c8d7;font:600 11px var(--display)}
+.online{width:7px;height:7px;background:#82d9b9;border-radius:50%;box-shadow:0 0 8px #82d9b9}
+.view{animation:enter .35s ease;min-height:calc(100vh - 145px);padding-top:42px}
+@keyframes enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.eyebrow{display:flex;align-items:center;gap:9px;font:700 12px var(--display);letter-spacing:.16em;color:var(--accent)}
+.eyebrow:before{content:'';width:22px;height:1px;background:var(--accent)}
+.page-head{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:28px}
+.page-head h1{font:800 italic clamp(35px,5.1vw,66px)/1 var(--display);margin:9px 0 10px;letter-spacing:-.03em}
+.page-head p{color:#aebdcc;font-size:13px;max-width:680px}.page-head .label{font:700 13px var(--display);color:#b5d9e6;white-space:nowrap}
+.hero{position:relative;min-height:430px;display:grid;grid-template-columns:1.02fr 1fr;isolation:isolate;overflow:hidden;border:1px solid #2d4c60;background:linear-gradient(120deg,#0d2330,#101b2b 55%,#101723);margin-bottom:36px}
+.hero:before{content:'';position:absolute;inset:0;background-image:linear-gradient(#75dbea0a 1px,transparent 1px),linear-gradient(90deg,#75dbea0a 1px,transparent 1px);background-size:42px 42px;pointer-events:none}
+.hero:after{content:'';position:absolute;top:0;left:0;width:45%;height:2px;background:linear-gradient(90deg,#acfaff,transparent);box-shadow:0 0 18px #8be6f9;pointer-events:none}
+.hero-copy{position:relative;padding:46px clamp(24px,4vw,60px);display:flex;flex-direction:column;justify-content:center;z-index:2}
+.hero-copy h1{font:800 italic clamp(64px,10vw,135px)/.95 var(--display);color:#e9fdff;letter-spacing:-.07em;text-shadow:0 0 40px #7de6ee25;margin:21px 0 10px}
+.hero-copy h2{font:700 clamp(20px,2.5vw,32px)/1.35 '87MM',var(--body)}
+.hero-copy p{color:#b4c9d5;font-size:14px;margin-top:18px;max-width:390px}
+.btn{min-height:41px;display:inline-flex;align-items:center;justify-content:center;gap:13px;padding:10px 18px;font:700 13px var(--display);border:1px solid #6092a2;background:#183644;color:#c7f5fa;transition:.2s;white-space:nowrap}
+.btn:hover{background:#245464;border-color:#b5faff;transform:translateY(-1px)}.btn.primary{color:#05151a;background:#98edf3;border-color:#b4f6f8}.btn.primary:hover{background:#c7ffff}
+.hero-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:25px}
+.hero-art{position:relative;align-self:stretch;min-height:360px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;align-items:center;padding:28px 30px 28px 0;overflow:hidden}
+.hero-art:before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,#6dcad531,transparent 75%);pointer-events:none}
+.hero-slice{position:relative;height:78%;margin-top:var(--shift,0px);border:1px solid rgba(var(--rgb),.5);overflow:hidden;background:linear-gradient(180deg,rgba(var(--rgb),.3),#17202a);padding:0;text-align:left;box-shadow:0 12px 30px #0004;transition:transform .2s}
+.hero-slice:hover{transform:translateY(-5px)}
+.hero-slice img{object-position:50% 34%;filter:saturate(.9);transition:transform .35s;object-fit:cover}.hero-slice:hover img{transform:scale(1.04)}
+.hero-slice:after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#081019 0%,#081019a3 20%,transparent 50%);pointer-events:none}
+.slice-text{position:absolute;left:10px;right:8px;bottom:13px;z-index:1}.slice-text strong{font-size:clamp(12px,1.4vw,18px);display:block}.slice-text span{font:700 10px var(--display);color:var(--accent)}
+.section-bar{display:flex;align-items:end;justify-content:space-between;margin:30px 0 16px;gap:12px}.section-bar h2{font:800 italic 25px var(--display)}.section-bar p{font-size:12px;color:var(--muted)}.link-btn{color:var(--cyan);font:700 12px var(--display);padding:5px 0}
+.faction-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.faction-tile{height:168px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:17px;position:relative;isolation:isolate;border:1px solid rgba(var(--rgb),.36);background:linear-gradient(140deg,rgba(var(--rgb),.16),#101824 68%);overflow:hidden;transition:border-color .2s,transform .2s}
+.faction-tile:hover{border-color:var(--accent);transform:translateY(-3px)}
+.emblem{width:64px;height:64px;background-color:var(--accent);-webkit-mask-image:var(--logo);mask-image:var(--logo);-webkit-mask-size:contain;mask-size:contain;-webkit-mask-position:center;mask-position:center;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;display:block;flex-shrink:0}
+.emblem.none{background:none;mask:none;-webkit-mask:none;display:grid;place-items:center;border:1px solid var(--accent);border-radius:50%;font:600 27px var(--display);color:var(--accent)}
+.faction-tile .emblem{width:97px;height:97px;position:absolute;right:-8px;top:7px;opacity:.52;z-index:-1}
+.faction-tile .k{font-size:12px;color:var(--accent);font-weight:700;margin-top:auto}
+.faction-tile strong{font:800 italic clamp(16px,1.65vw,24px) var(--display);letter-spacing:-.035em;margin-top:2px}
+.faction-tile small{font-size:11px;color:#afbecb;margin-top:7px}
+.switches{display:flex;gap:8px;overflow:auto;padding:2px 2px 9px;scrollbar-width:thin;margin-bottom:18px}
+.switches button{min-width:116px;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid #34475a;background:#101a26;padding:10px 14px;color:#a9bac9;text-align:left;white-space:nowrap;font:700 13px var(--display);transition:.2s}
+.switches button.active{border-color:var(--accent);background:rgba(var(--rgb),.17);color:var(--accent);box-shadow:inset 0 -2px var(--accent)}
+.switches button:hover{border-color:var(--accent)}.switches .emblem{width:24px;height:24px}.switches .emblem.none{font-size:14px}
+.guild-banner{position:relative;display:grid;grid-template-columns:128px 1fr minmax(165px,260px);align-items:center;gap:25px;padding:28px;border:1px solid rgba(var(--rgb),.45);background:linear-gradient(105deg,rgba(var(--rgb),.18),#111c29 60%,#0b1520);overflow:hidden;min-height:210px}
+.guild-banner:after{content:'';position:absolute;left:0;top:0;width:32%;height:2px;background:var(--accent);box-shadow:0 0 13px var(--accent)}
+.guild-banner>.emblem{width:114px;height:114px}.guild-banner h2{font:800 italic clamp(36px,5vw,65px)/1 var(--display);letter-spacing:-.045em;color:var(--accent)}
+.guild-banner .sub{font-size:13px;font-weight:700;margin:8px 0}.guild-banner p{font-size:13px;color:#bfceda;max-width:640px}
+.guild-stats{border-left:1px solid rgba(var(--rgb),.32);padding:12px 0 12px 24px}
+.guild-stats .caps{font:700 10px var(--display);letter-spacing:.12em;color:#a4b7c8}.guild-stats strong{font:800 italic 32px/1 var(--display);color:var(--accent);display:block;margin:6px 0 9px}.guild-stats p{font-size:11px}
+.guild-points{display:grid;gap:8px;color:#adbdcb;font-size:12px;margin:13px 0 25px;line-height:1.6}.guild-points li{margin:0 0 0 18px;padding-left:3px}
+.char-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.char-card{position:relative;display:flex;flex-direction:column;text-align:left;border:1px solid rgba(var(--rgb),.42);padding:0;background:#101a28;min-width:0;transition:transform .22s,border-color .22s;isolation:isolate;overflow:hidden}.char-card:hover{transform:translateY(-4px);border-color:var(--accent)}
+.char-photo{position:relative;aspect-ratio:4/4.65;background:radial-gradient(ellipse at 50% 25%,rgba(var(--rgb),.26),#1b2834 68%);overflow:hidden}
+.char-photo img{object-position:50% 29%;transition:transform .35s;object-fit:cover}.char-card:hover img{transform:scale(1.045)}
+.char-photo:after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#0b131fd9,transparent 36%),linear-gradient(180deg,rgba(var(--rgb),.10),transparent 22%);pointer-events:none}
+.card-top{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;z-index:2;gap:6px}
+.card-guild{background:#0b1626e3;border:1px solid rgba(var(--rgb),.55);color:var(--accent);font:800 10px var(--display);padding:5px 7px;letter-spacing:.035em}
+.card-level{color:#edfaff;background:#08121fe6;border:1px solid rgba(var(--rgb),.45);padding:5px 7px;font:800 italic 14px var(--display)}
+.card-mark{position:absolute;inset:auto auto 9px 11px;z-index:1}.card-mark .emblem{width:35px;height:35px;opacity:.82}.card-mark .emblem.none{font-size:17px}
+.char-info{padding:15px 14px 16px;border-top:1px solid rgba(var(--rgb),.35);flex:1}
+.char-info .job{color:var(--accent);font-size:11px;font-weight:700;display:block;margin-bottom:5px}
+.char-info .name{font-size:21px;line-height:1.25;letter-spacing:-.04em;font-weight:800;display:flex;align-items:center;justify-content:space-between;gap:5px}.char-info .name span{font:700 16px var(--display);color:var(--accent)}
+.char-info .role{display:block;margin:6px 0 0;color:#9eadba;font-size:11px;line-height:1.55}
+.fallback-text{position:absolute;inset:0;display:grid;place-items:center;color:var(--accent);font:800 34px var(--display);background:radial-gradient(circle,rgba(var(--rgb),.15),#0e1b27)}
+.img-box{position:relative;overflow:hidden;background:#162435;height:100%;width:100%}.img-box img{position:relative;z-index:1}.img-box img.failed{visibility:hidden}
+.filters{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:18px}.filters input,.filters select{min-height:44px;background:#0e1c29;border:1px solid #345265;color:#e1eaf2;padding:10px 12px;border-radius:0}.filters input{flex:1;min-width:180px}.filters input::placeholder{color:#8297a7}.filters select{min-width:135px}.count{font:700 12px var(--display);color:#9bb5c5}
+.empty{padding:50px 15px;text-align:center;border:1px dashed var(--line);color:var(--muted)}
+/* Relation canvas: native HTML portraits + vector connectors */
+.map-tools{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:0 0 13px}.map-tools select{background:#0e1c29;border:1px solid #345265;color:#e1eaf2;padding:10px 14px;min-height:41px;max-width:100%}.map-tools .btn{background:#101e2c;border-color:#40586b}.map-tools .btn.active{color:#c8f8ff;border-color:#91d5e2;background:#193846}
+.legend{display:flex;flex-wrap:wrap;gap:10px 15px;margin:8px 0 14px}.legend span{font-size:11px;color:#aebfcd;display:inline-flex;align-items:center;gap:6px}.legend i{height:2px;width:17px;background:var(--edge)}
+.map-layout{display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:14px;align-items:start}
+.map-shell{overflow:auto;border:1px solid #31495c;background:radial-gradient(ellipse at 50% 40%,#17314144,transparent 61%),#0b141f;scrollbar-color:#3b6c80 #0b141f;scrollbar-width:thin;min-width:0}
+.map-stage{width:100%;min-width:960px;position:relative;isolation:isolate;aspect-ratio:1120/720;background:linear-gradient(#8dcbec07 1px,transparent 1px),linear-gradient(90deg,#8dcbec07 1px,transparent 1px);background-size:32px 32px}
+.map-stage.focused{aspect-ratio:1120/780}
+.map-lines{position:absolute;inset:0;width:100%;height:100%;z-index:1;overflow:visible}.map-lines .edge{fill:none;stroke-width:1.6;opacity:.8;cursor:pointer;transition:opacity .2s,stroke-width .2s;pointer-events:stroke}.map-lines .edge:hover,.map-lines .edge.selected{stroke-width:3;opacity:1}.map-lines .hit{fill:none;stroke:transparent;stroke-width:18;pointer-events:stroke;cursor:pointer}.map-lines .edge-label{paint-order:stroke;stroke:#0c1622;stroke-width:4;stroke-linejoin:round;fill:#c5d7e5;font:600 10px var(--body);pointer-events:none}
+.cluster{position:absolute;border:1px solid rgba(var(--rgb),.33);background:linear-gradient(180deg,rgba(var(--rgb),.10),rgba(var(--rgb),.025));z-index:0;pointer-events:none}.cluster h3{font:800 italic 15px var(--display);color:var(--accent);padding:9px 12px}.cluster.ind{border-style:dashed}
+.node{position:absolute;z-index:2;transform:translate(-50%,-50%);width:80px;display:flex;flex-direction:column;align-items:center;padding:0;gap:4px;line-height:1.1;transition:filter .2s;outline:none;text-align:center;user-select:none}
+.node:hover{filter:brightness(1.23)}.node .node-photo{width:59px;height:59px;border:2px solid var(--accent);border-radius:50%;background:#192b3b;box-shadow:0 0 0 3px #0b1522;overflow:hidden}.node .node-photo img{object-position:50% 29%;object-fit:cover}.node .fallback-text{font-size:18px}
+.node strong{font-size:12px;font-weight:800;color:#f4f8ff;background:#0c1725d9;padding:2px 4px;white-space:nowrap}.node small{font:600 9px var(--display);color:var(--accent);background:#0c1725d9;white-space:nowrap;padding:2px 3px}
+.node.leader .node-photo{width:71px;height:71px}.node.central{width:140px;z-index:3}.node.central .node-photo{width:126px;height:126px;border-width:3px;box-shadow:0 0 0 5px #10232e,0 0 30px rgba(var(--rgb),.27)}.node.central strong{font-size:19px}.node.central small{font-size:12px}.node.related .node-photo{width:66px;height:66px}.node.selected .node-photo{outline:2px solid white;outline-offset:4px}
+.map-hint{font-size:11px;color:#98abbc;padding:8px 0;line-height:1.6}
+.side-panel{border:1px solid #334d61;background:#101b29;padding:15px;min-width:0}.side-panel h3{font-size:17px;margin:5px 0 9px}.side-panel p{font-size:12px;color:#b5c5d3}
+.side-panel .side-head{display:flex;align-items:center;gap:11px;border-bottom:1px solid #304456;padding-bottom:13px;margin-bottom:12px}.side-head .img-box{width:62px;height:75px;flex-shrink:0;border:1px solid var(--accent)}.side-head .img-box img{object-position:center 25%}
+.side-head strong{font-size:17px;display:block}.side-head small{font-size:10px;color:var(--accent);display:block;margin:6px 0 5px}.side-head button{font-size:11px;color:#a4e8f4;padding:0}
+.relation-list{display:grid;gap:7px;max-height:475px;overflow:auto;scrollbar-width:thin;padding:1px}.relation-list button{border:1px solid #2e4255;text-align:left;padding:9px 10px;background:#132132;display:flex;align-items:center;gap:7px;font-size:12px;line-height:1.4}.relation-list button.active{border-color:var(--edge);background:#1b2b3c}.relation-list button i{width:3px;height:30px;background:var(--edge);flex-shrink:0}.relation-list button span{flex:1}.relation-list button small{display:block;color:#b3c7d6;font-size:10px}.relation-list button b{display:block}
+.rel-detail{margin-top:13px;border-top:1px solid #34495c;padding-top:12px}.rel-detail .desc{padding:8px 0;line-height:1.65}.rel-detail .desc b{display:block;color:var(--edge);font-size:11px;margin-bottom:3px}
+.rel-detail .btn{width:100%;margin-top:8px}
+footer{border-top:1px solid #263b4c;margin-top:37px;padding-top:17px;display:flex;justify-content:space-between;align-items:center;gap:9px;color:#8ba0b1;font:600 11px var(--display)}footer span:last-child{font:500 10px var(--body)}
+/* detail dialog */
+dialog{border:1px solid #5e899e;background:#0c1723;color:var(--fg);padding:0;width:min(930px,calc(100vw - 28px));max-height:min(87vh,820px);overflow:auto;scrollbar-width:thin;box-shadow:0 20px 100px #000b}dialog::backdrop{background:#030913df;backdrop-filter:blur(6px)}
+.dialog-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 20px;background:#122332;border-bottom:1px solid #39576d;position:sticky;top:0;z-index:5}.dialog-top strong{font:700 13px var(--display);color:#c0eff7;letter-spacing:.09em}.close{width:34px;height:34px;border:1px solid #527083;font-size:21px;color:#d6eef6;display:grid;place-items:center}
+.profile-wrap{display:grid;grid-template-columns:minmax(240px,.85fr) 1.3fr;gap:0;min-height:485px}
+.profile-visual{position:relative;min-height:485px;background:linear-gradient(145deg,rgba(var(--rgb),.25),rgba(var(--rgb),.03));border-right:1px solid rgba(var(--rgb),.32);overflow:hidden}.profile-visual img{position:absolute;inset:0;object-position:center 29%;object-fit:cover}.profile-visual:after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#081420f2,transparent 40%);pointer-events:none;z-index:1}
+.profile-flag{position:absolute;z-index:2;left:20px;bottom:25px;right:20px}.profile-flag .emblem{width:55px;height:55px;margin-bottom:9px}.profile-flag strong{font:800 italic 28px var(--display);color:var(--accent);display:block;letter-spacing:-.045em}.profile-flag small{font-size:12px;color:#f0f8ff}
+.profile-content{padding:24px 25px 28px;min-width:0}.profile-content .p-eyebrow{font:800 12px var(--display);color:var(--accent);letter-spacing:.13em}.profile-content h2{font-size:36px;font-weight:800;letter-spacing:-.04em;margin:6px 0 4px;line-height:1.2}.profile-sub{font:700 italic 15px var(--display);color:var(--accent);margin:6px 0 13px}.profile-blurb{font-size:13px;color:#bdcad8;margin-bottom:15px}
+.profile-tabs{display:flex;gap:4px;border-bottom:1px solid #365064;overflow:auto;scrollbar-width:thin}.profile-tabs button{flex:1;font:700 11px var(--display);color:#aabcca;padding:12px 6px;white-space:nowrap}.profile-tabs button.active{color:var(--accent);border-bottom:2px solid var(--accent);background:rgba(var(--rgb),.1)}
+.profile-tabpanel{padding:16px 0 0}.profile-fields{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.profile-fields div{border-bottom:1px solid #2b4358;padding:8px 0;min-width:0}.profile-fields div.wide{grid-column:1/-1}
+.profile-fields dt{font-size:10px;color:#9aafc1;margin-bottom:3px}.profile-fields dd{font-size:13px;color:#f0f6fc;font-weight:600;margin:0;overflow-wrap:anywhere;line-height:1.55}.profile-tabpanel h3{font-size:13px;color:var(--accent);margin:13px 0 6px}.profile-tabpanel p{color:#c4d0dc;font-size:13px}.profile-tabpanel .btn{margin-top:16px;width:100%}
+@media(max-width:1100px){#app{padding:0 25px 30px}.topbar{margin:0 -25px;padding:0 25px;gap:24px}.nav button{padding:0 9px}.header-end{display:none}.map-layout{grid-template-columns:minmax(0,1fr)}.side-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.side-panel>.side-head{grid-column:1/-1}.side-panel .relation-list{max-height:260px}.side-panel .rel-detail{margin:0;border:0;padding:0}}
+@media(max-width:740px){#app{padding:0 15px 25px}.topbar{margin:0 -15px;padding:12px 15px 0;flex-direction:column;height:auto;align-items:flex-start;gap:8px}.brand strong{font-size:22px}.orb{width:33px;height:33px}.nav{width:100%;height:49px;overflow:auto;gap:0;justify-content:space-between}.nav button{font-size:10px;padding:0 8px;flex:1}.nav button small{font-size:10px;margin-top:2px}.nav button.active:after{inset:auto 4px 0}.view{padding-top:23px}.page-head{align-items:start;margin-bottom:18px}.page-head h1{font-size:39px}.page-head p{font-size:12px}.page-head .label{display:none}.hero{grid-template-columns:1fr;min-height:0;margin-bottom:25px}.hero-copy{padding:30px 20px 10px}.hero-copy h1{font-size:76px;margin:18px 0 5px}.hero-copy h2{font-size:23px}.hero-copy p{font-size:12px;line-height:1.65;margin-top:12px}.hero-actions{margin-top:16px}.hero-art{padding:14px 15px 20px;min-height:215px;height:235px;gap:5px}.hero-slice{height:88%;margin-top:0!important}.slice-text{bottom:8px;left:6px}.slice-text strong{font-size:12px}.slice-text span{font-size:8px}.faction-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.faction-tile{height:133px;padding:12px}.faction-tile strong{font-size:20px}.faction-tile .emblem{width:75px;height:75px}.faction-tile:last-child{grid-column:1/-1;height:102px}.faction-tile:last-child .emblem{right:10px}.section-bar h2{font-size:21px}.section-bar p{font-size:11px}.guild-banner{grid-template-columns:68px 1fr;gap:14px;padding:20px 15px}.guild-banner>.emblem{width:68px;height:68px;align-self:start}.guild-banner h2{font-size:34px}.guild-banner .sub{font-size:12px}.guild-banner p{font-size:12px}.guild-stats{grid-column:1/-1;border-left:0;border-top:1px solid rgba(var(--rgb),.24);padding:12px 0 0;display:flex;align-items:center;gap:13px;flex-wrap:wrap}.guild-stats strong{font-size:25px;margin:0}.guild-stats p{margin-left:auto}.guild-points{font-size:11px;padding-left:0;margin-bottom:16px}.char-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.char-info{padding:12px 10px}.char-info .name{font-size:17px}.char-info .job,.char-info .role{font-size:10px}.card-top{top:7px;left:7px;right:7px;gap:4px}.card-guild{font-size:8px;padding:4px}.card-level{font-size:12px;padding:4px}.card-mark .emblem{width:28px;height:28px}.filters input{min-width:100%;width:100%}.filters select{flex:1;min-width:110px}.map-layout{display:block}.map-stage{min-width:960px}.side-panel{margin-top:12px;display:block}.side-panel .rel-detail{border-top:1px solid #34495c;padding-top:10px;margin-top:10px}.side-panel .relation-list{max-height:200px}.profile-wrap{grid-template-columns:1fr}.profile-visual{min-height:260px;height:280px;border-right:0;border-bottom:1px solid rgba(var(--rgb),.4)}.profile-visual img{object-position:50% 24%}.profile-flag{left:15px;bottom:12px}.profile-flag .emblem{width:36px;height:36px;margin-bottom:4px}.profile-flag strong{font-size:23px}.profile-content{padding:18px 15px}.profile-content h2{font-size:28px}.dialog-top{padding:10px 14px}.profile-tabs button{font-size:10px}.profile-fields dd{font-size:12px}footer{font-size:10px;align-items:start;flex-direction:column}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+/* World and floor archive */
+.world-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.zone-card{--zone:#8de4ed;position:relative;isolation:isolate;min-height:135px;padding:16px 18px;text-align:left;border:1px solid #304657;border-left:3px solid var(--zone);background:linear-gradient(120deg,#182838,#101a27 77%);overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;gap:9px;transition:.2s}
+.zone-card:hover{transform:translateY(-2px);border-color:var(--zone)}
+.zone-card:before{position:absolute;inset:auto -10px -35px auto;content:attr(data-decor);font:800 italic 110px/1 var(--display);color:var(--zone);opacity:.055;z-index:-1}
+.zone-card .floor-range{font:800 italic 27px/1 var(--display);color:var(--zone);letter-spacing:-.045em}
+.zone-card strong{font-size:17px;display:block}.zone-card small{font-size:11px;color:#b2c4d2}
+.zone-card .zone-bottom{display:flex;justify-content:space-between;align-items:end;gap:10px}.zone-card .zone-bottom b{font:700 14px var(--display);color:var(--zone)}
+.world-note{display:flex;gap:10px;padding:12px 15px;margin:0 0 20px;border-left:2px solid #7cb4cf;background:#132231aa;font-size:12px;color:#c0cfda;line-height:1.7}
+.city-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:11px}
+.city-card{min-height:185px;display:flex;flex-direction:column;align-items:flex-start;overflow:hidden;position:relative;isolation:isolate;text-align:left;border:1px solid #406b68;background:linear-gradient(145deg,#173e3b73,#101b27 72%);padding:15px;gap:9px;transition:.2s}
+.city-card:hover{border-color:#97d6c2;transform:translateY(-2px)}
+.city-card:before{content:'';position:absolute;right:-24px;top:-24px;width:100px;height:100px;border:1px solid #7cceab33;transform:rotate(45deg);z-index:-1;box-shadow:0 0 0 15px #7cceab08,0 0 0 30px #7cceab06}
+.city-card .city-num{font:800 italic 28px var(--display);color:#9ce2cb;letter-spacing:-.035em;display:flex;align-items:center;gap:7px}
+.city-card .city-safe{background:#13322f;border:1px solid #477f73;font:700 9px var(--display);padding:4px 5px;color:#9ee0ca;white-space:nowrap}
+.city-card strong{font-size:19px;font-weight:800;line-height:1.2;margin-top:auto}.city-card p{color:#afc4c6;font-size:11px;line-height:1.65}
+.city-card .city-open{color:#9ce2cb;font:700 12px var(--display);margin-top:auto}
+.archive-links{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 30px}
+.archive-shortcut{display:grid;grid-template-columns:1fr auto;align-items:center;gap:18px;border:1px solid #2d4c60;background:linear-gradient(110deg,#142a38,#111b28);padding:20px 22px;text-align:left;transition:.2s}
+.archive-shortcut:hover{border-color:#93e7ef;transform:translateY(-2px)}
+.archive-shortcut .shortcut-k{font-size:12px;color:#9eb4c4;margin-bottom:4px}.archive-shortcut strong{display:block;font:800 italic 25px var(--display);color:#e0f7fa}
+.archive-shortcut .shortcut-num{font:800 italic 40px/1 var(--display);color:#84dce8;text-align:right}.archive-shortcut small{display:block;font:600 11px var(--display);color:#9bc2ce;letter-spacing:.05em;margin-top:6px}
+.tower-filters{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:11px 0 17px}
+.tower-filters button{--zone:#8de4ed;min-height:36px;padding:7px 13px;border:1px solid #374c5d;background:#101b29;color:#aebfcd;font-size:12px;font-weight:600;transition:.2s}
+.tower-filters button:hover,.tower-filters button.active{border-color:var(--zone);background:#1a2e3c;color:var(--zone)}.tower-filters button.active{box-shadow:inset 0 -2px var(--zone)}
+.tower-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.floor-card{--zone:#8de4ed;display:grid;grid-template-columns:54px minmax(0,1fr) 9px;align-items:center;gap:10px;padding:12px 11px;min-height:75px;text-align:left;border:1px solid #304658;background:#101d2b;transition:.18s;position:relative}
+.floor-card:hover{border-color:var(--zone);background:#182a3b;transform:translateY(-1px)}
+.floor-card.safe{border-color:#3e7469;background:linear-gradient(110deg,#1d3a34,#111e2a);--zone:#98dfc7!important}
+.floor-card.special{border-color:#7c6953;background:linear-gradient(110deg,#332c24,#16212c)}
+.floor-card .floor-number{font:800 italic 23px/1 var(--display);color:var(--zone);letter-spacing:-.04em;white-space:nowrap}
+.floor-card .floor-name{min-width:0}.floor-card strong{font-size:13px;font-weight:700;display:block;line-height:1.5;word-break:keep-all}.floor-card small{display:flex;gap:5px;flex-wrap:wrap;color:#9db0bf;font:600 10px var(--display);margin-top:4px;line-height:1.5}.floor-card .floor-arrow{color:var(--zone);font:800 13px var(--display)}.floor-card .safe-tag{color:#9ce2cb}.floor-card .special-tag{color:#e2bd79}
+.tower-locked{display:flex;align-items:center;gap:17px;margin-top:15px;padding:18px;border:1px dashed #455263;background:#131b26;color:#a5b7c5}.tower-locked strong{font:800 italic 28px var(--display);color:#a1b3c4}.tower-locked span{font-size:12px}.tower-locked .locked-right{margin-left:auto;font:700 12px var(--display);color:#889cab}
+.floor-dialog{width:min(640px,calc(100vw - 28px));max-height:85vh}.floor-close{width:34px;height:34px;border:1px solid #527083;font-size:21px;display:grid;place-items:center}
+.floor-body{padding:25px 28px 28px;--zone:#8de4ed}
+.floor-heading{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:16px;margin-bottom:17px;padding-bottom:17px;border-bottom:1px solid #3c5160}.floor-heading .floor-big{font:800 italic 49px/1 var(--display);color:var(--zone);border-right:1px solid #416174;padding-right:18px;letter-spacing:-.055em}.floor-heading small{color:var(--zone);font-size:11px;font-weight:700}.floor-heading h2{font-size:25px;line-height:1.3;margin-top:3px;letter-spacing:-.045em}
+.floor-data-row{display:grid;grid-template-columns:108px minmax(0,1fr);gap:16px;padding:11px 0;border-bottom:1px solid #2b3d4d;align-items:start;font-size:13px;line-height:1.7}.floor-data-row span{color:#9eafbf;font-size:11px}.floor-data-row strong{font-weight:600;color:#e5eef5}
+.floor-rule{padding:13px;margin:16px 0;background:#352b23;border:1px solid #796248;color:#ffe1b8;font-size:13px;line-height:1.6}.floor-rule b{display:block;color:#e9bd87;font:700 11px var(--display);margin-bottom:5px}
+.floor-tactic{margin-top:16px;border:1px solid #335367;background:#132333;padding:14px;font-size:13px;line-height:1.65}.floor-tactic summary{cursor:pointer;font-weight:700;color:#a3e6ee;font-size:12px}.floor-tactic p{margin-top:10px;color:#ccdae4}
+.floor-city-locations{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.floor-city-locations span{padding:5px 8px;font-size:11px;border:1px solid #3d615d;background:#16312e;color:#b9e6d5}.floor-section-note{font-size:12px;color:#98adbd;margin-top:14px}
+@media(max-width:1100px){.topbar{gap:14px}.nav{gap:1px}.nav button{padding:0 8px}.tower-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.city-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:740px){.nav{justify-content:flex-start}.nav button{min-width:70px;padding:0 8px;flex:1}.world-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.zone-card{min-height:123px;padding:12px}.zone-card .floor-range{font-size:23px}.zone-card strong{font-size:15px}.city-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.city-card{min-height:149px;padding:12px}.city-card .city-num{font-size:23px}.city-card strong{font-size:17px}.city-card:last-child{grid-column:1/-1;min-height:125px}.archive-links{gap:7px;margin-bottom:22px}.archive-shortcut{grid-template-columns:1fr;padding:12px;gap:9px}.archive-shortcut strong{font-size:18px;line-height:1.1}.archive-shortcut .shortcut-num{font-size:30px;text-align:left}.archive-shortcut small{display:inline;margin-left:4px;font-size:9px}.tower-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.floor-card{grid-template-columns:39px minmax(0,1fr);gap:5px;min-height:67px;padding:9px 7px}.floor-card .floor-number{font-size:18px}.floor-card strong{font-size:12px;line-height:1.35}.floor-card small{font-size:9px;gap:4px}.floor-card .floor-arrow{display:none}.tower-filters{gap:5px}.tower-filters button{padding:6px 9px;min-height:32px;font-size:11px}.floor-body{padding:20px 15px}.floor-heading{gap:10px}.floor-heading .floor-big{font-size:39px;padding-right:10px}.floor-heading h2{font-size:20px}.floor-data-row{grid-template-columns:77px minmax(0,1fr);gap:10px}.tower-locked{padding:12px;gap:10px}.tower-locked strong{font-size:22px}.tower-locked .locked-right{display:none}}
+@media(max-width:360px){.tower-grid{grid-template-columns:1fr}.world-grid{grid-template-columns:1fr}}
+
+</style>
+</head>
+<body>
+<div id="app">
+<header class="topbar">
+<button class="brand" data-view="home" aria-label="오르비스 홈"><span class="orb"><span>✦</span></span><span><strong>ORBIS</strong><small>CLIMBER ARCHIVE</small></span></button>
+<nav class="nav" aria-label="주 메뉴">
+<button data-view="home" class="active">HOME<small>홈</small></button><button data-view="world">WORLD<small>세계관</small></button><button data-view="tower">TOWER<small>층별 도감</small></button><button data-view="guilds">FACTIONS<small>소속·길드</small></button><button data-view="people">CHARACTERS<small>인물 도감</small></button><button data-view="relations">RELATIONS<small>인물 관계도</small></button>
+</nav><div class="header-end"><i class="online"></i> ARCHIVE ACCESS</div>
+</header>
+<main id="main" aria-live="polite"></main>
+<footer><span>✦ ORBIS · CLIMBER ARCHIVE</span><span>등반 기록과 공개 프로필은 RP 시작 시점을 기준으로 합니다.</span></footer>
+</div>
+<dialog id="profile" aria-labelledby="dialog-title"><div class="dialog-top"><strong id="dialog-title">CLIMBER / PROFILE</strong><button class="close" aria-label="닫기">×</button></div><div id="profile-body"></div></dialog>
+<dialog id="floor-dialog" class="floor-dialog" aria-labelledby="floor-dialog-title"><div class="dialog-top"><strong id="floor-dialog-title">FLOOR / RECORD</strong><button class="floor-close" aria-label="닫기">×</button></div><div id="floor-body" class="floor-body"></div></dialog>
+<script>
+// Floor and city record imported from the user's earlier archive draft.
+// This dataset is intentionally independent of the character archive.
+const ZONES=[['입문자',1,5,'1~10','#8cc6ab','입문자의 구역'],['초보자',6,20,'10~38','#83bce0','초보자의 구역'],['숙련자',21,40,'38~76','#a3a9ee','숙련자의 구역'],['상급자',41,60,'76~114','#bd9ce6','상급자의 구역'],['정점',61,80,'114~150 이상','#e2bd79','정점의 구역'],['심연',81,99,'150 이상','#d98b9c','심연의 구역']];
+const CITIES={1:['에르디아','정착 · 생활 · 신규 편입자 등록','중앙광장, 세레스 길드, 중앙시장, 대장간 거리, 여관가, 치료소, 소환 초원, 승강장'],20:['이그나르','제작 · 장비 · 거래','대장간 지구, 공방 거리, 유니온 길드 본부, 대시장, 거래소'],40:['네레이아','지식 · 기록 · 정보 · 연구','수중 돔, 중앙 대도서관, 기록·지도 지구, 감정소, 연구시설'],60:['루미에르','치유 · 정화 · 회복','중앙 대신전, 대치료원, 정화시설, 약초정원, 성역 시장'],80:['발테리온','최종 보급 · 심연 원정','최후의 성채, 심연의 관문, 원정대 지구, 최고급 보급시장, 추모의 벽']};
+const FLOOR_RAW=`에르디아|
 슬라임 평원|엘름|초원·언덕·연못|그린 슬라임·블루 슬라임|미끄럼·점액|분열된 슬라임 우선 처리
 늑대 초원|바르칸|높은 풀·숲·구릉|슬라임·어린 늑대·회색 늑대|기습·포위|지형을 등져 포위 방지
 바람 절벽|세르아크|절벽·돌계단·산길|절벽새·바람깃·어린 맹금류|강풍·추락|급강하 후 착지 틈 공격
@@ -100,5 +289,498 @@ const raw=`에르디아|
 최후의 사냥터|프레데터
 종착역|
 백지의 세계|`;
-const data=raw.split('\n').map((s,i)=>({n:i+1,a:s.split('|')}));const zone=n=>zones.find(z=>n>=z[1]&&n<=z[2]);function lv(n){if(cities[n])return '안전지대';if(n>=98)return '특수 구간';if(n===79)return '최소 Lv.150';if(n>=81)return 'Lv.'+(150+2*(n-81))+' 이상';if(n<=5)return 'Lv.'+['','', '1~3','3~5','5~8','8~10'][n];let x=n<20?10+2*(n-6):n<40?38+2*(n-21):n<60?76+2*(n-41):114+2*(n-61);return `Lv.${x}~${x+2}`}
-let selected=-1;const $=id=>document.getElementById(id);$('zones').innerHTML=zones.map(z=>`<div class="card zone" style="--c:${z[4]}"><small>${z[1]}F — ${z[2]}F</small><strong>${z[0]}의 구역</strong><span>Lv.${z[3]}</span></div>`).join('');$('citygrid').innerHTML=Object.entries(cities).map(([n,c])=>`<button class="card" style="text-align:left" onclick="show(${n})"><small>✧ ${n}F · SAFE ZONE</small><strong>${c[0]}</strong>${c[1]}</button>`).join('');$('filters').innerHTML=['전체',...zones.map(z=>z[0])].map((s,i)=>`<button onclick="filter(${i-1})">${s}</button>`).join('');function filter(i){selected=i;render()}function render(){let q=$('search').value.trim().toLowerCase();let rows=data.filter(d=>(selected===-1||zone(d.n)===zones[selected])&&(`${d.n}층 ${d.n}F ${d.a.join(' ')}`).toLowerCase().includes(q));$('count').textContent=rows.length+'개 기록';$('filters').querySelectorAll('button').forEach((b,i)=>b.classList.toggle('active',i===selected+1));$('floors').innerHTML=rows.map(d=>`<button class="floor ${cities[d.n]?'safe':d.n>=98||d.n===79?'special':''}" style="--c:${zone(d.n)[4]}" onclick="show(${d.n})"><b>${String(d.n).padStart(2,'0')}F</b><span>${d.a[0]}</span><small>${lv(d.n)}</small></button>`).join('')}function show(n){let [name,boss,terrain,mobs,risk,tactic]=data[n-1].a,c=cities[n];$('detail').innerHTML=`<div class="eyebrow">${n}F / ${zone(n)[0]}의 구역</div><h2>${name}</h2><p>${lv(n)}</p>`+(c?`<p>${c[1]}</p><p>${c[2]}</p>`:`${boss?`<p>보스 · 지배자 《${boss}》</p>`:'<p>일반 보스 없음</p>'}${terrain?`<p>지형: ${terrain}</p>`:''}${mobs?`<p>몬스터: ${mobs}</p>`:''}${risk?`<p>위험요소: ${risk}</p>`:''}${tactic?`<details><summary>공략 정보 열람 (스포일러)</summary><p>${tactic}</p></details>`:'<p class="muted">상세 기록은 추후 추가 예정입니다.</p>'}`);$('modal').showModal()}$('search').addEventListener('input',render);render();</script></body></html>
+const FLOORS=FLOOR_RAW.split('\n').map((row,i)=>{let [name,boss='',terrain='',mobs='',risk='',tactic='']=row.split('|');return {n:i+1,name,boss,terrain,mobs,risk,tactic};});
+const F=Object.fromEntries(FLOORS.map(d=>[d.n,d]));
+const zoneFor=n=>ZONES.find(z=>n>=z[1]&&n<=z[2]);
+const lvlFor=n=>{
+ if(CITIES[n])return '안전지대';
+ if(n>=98)return '특수 구간';
+ if(n===79)return '최소 Lv.150';
+ if(n>=81)return 'Lv.'+(150+2*(n-81))+' 이상';
+ if(n<=5)return 'Lv.'+['','','1~3','3~5','5~8','8~10'][n];
+ let x=n<20?10+2*(n-6):n<40?38+2*(n-21):n<60?76+2*(n-41):114+2*(n-61);
+ return 'Lv.'+x+'~'+(x+2);
+};
+const ENTRY_RULES={67:'2인 이상의 짝수 파티만 입장 가능',79:'파티원 전원 최소 Lv.150 필수'};
+
+const ASSET = 'https://raw.githubusercontent.com/nokiii1/uni-assets/main/Orbis/';
+const asset = n => ASSET + encodeURIComponent(n) + '.png';
+const G = {
+  AEGIS:{name:'이지스', color:'#78b9fa',rgb:'120,185,250',kind:'지구 선발대 길드',logo:'이지스',motto:'함께 살아 돌아오는 것.',leader:'도무진',clear:'10F',reached:'11F',note:'11층 공략 도전 중',description:'지구에서 최초 소환된 등반자들이 생존과 상호 보호를 위해 결성한 선발대. 협동과 역할 분담을 기반으로 지구인 스스로의 힘으로 탑을 공략하고 생존 기반을 마련한다.',details:['2027년 1월 1일 최초 소환자를 중심으로 결성.','지구 출신 등반자만으로 구성되며, 타종족 배척이 아닌 지구인의 자립을 추구한다.','핵심 주축 4인은 길드 전체 인원이 아니다.'],members:['도무진','신해준','에단 밀러','서이준']},
+  UNION:{name:'유니온',color:'#d8b779',rgb:'216,183,121',kind:'다종족 공략 길드',logo:'유니온',motto:'출신보다 실력과 신뢰.',leader:'라우렌',clear:'31F',reached:'32F',note:'32층 공략 도전 중',description:'서로 다른 세계와 종족의 경험을 모으는 상위권 공략 길드. 정보 수집과 역할 분담, 체계적인 준비를 통해 공략하며 다른 길드와의 협력에도 적극적이다.',details:['실력과 신뢰를 검증해 영입하며 출신으로 차별하지 않는다.','라우렌·오웬·루시엔이 32층 공략에 도전 중.','지구 출신 진서하의 개인 최고 클리어 층은 15층이다. 출신 세계별 진입 제한을 따른다.'],members:['라우렌','오웬','진서하','루시엔']},
+  REQUIEM:{name:'레퀴엠',color:'#bb9bea',rgb:'187,155,234',kind:'독립적 공략 길드',logo:'레퀴엠',motto:'갈 곳 없는 이들의 안식처.',leader:'바일',clear:null,reached:'29F',note:'바일·네르 최고 도달',description:'배척받거나 기존 사회와 관계를 끊은 등반자가 모인 길드. 낯선 능력으로 암흑 길드라는 인식을 받지만, 개인의 방식과 내부 규칙을 존중하며 필요할 때 연대한다.',details:['사령술·암살·환영술 등 다양한 전투 방식이 공존한다.','실라스의 개인 최고 도달 층은 18층, 한유진은 8층이다.','공동 공략과 거래에 참여할 수 있으며, 길드 소속만으로 상층 진입 권한은 생기지 않는다.'],members:['바일','네르','실라스','한유진']},
+  CERES:{name:'세레스',color:'#80cab2',rgb:'128,202,178',kind:'에르디아 관리 길드',logo:'세레스',motto:'등반자가 돌아올 장소를 지킨다.',leader:'레온',clear:null,reached:null,note:'1층 에르디아 관리',description:'거점도시 에르디아의 행정·치안·신규 등반자 등록과 정착 지원을 담당하는 오래된 길드. 등반 경쟁보다 도시의 안정과 중립적 질서를 우선한다.',details:['레온은 역사적·상징적 직위인 제4대 길드장을 계승했다.','레온 10층, 딜런 20층, 애덤 5층은 개인 과거 도달 이력이다.','세레스는 길드 단위 최고 공략 층을 경쟁하거나 관리하지 않는다.'],members:['레온','딜런','애덤']},
+  INDEPENDENT:{name:'무소속',color:'#b7c6d7',rgb:'183,198,215',kind:'독립 등반자 및 정착 생활자',logo:null,motto:'각자의 방식으로 살아간다.',leader:null,clear:null,reached:null,note:'개별 활동',description:'특정 길드에 소속되지 않은 등반자와 주민들. 제작·교역·공간 마법·요리·연금술·유적 연구·독립 공략 등 각자의 전문성과 목표를 가지고 활동한다.',details:['무소속은 하나의 길드나 통합 조직이 아니다.','각 인물의 활동 거점과 성장 기록은 개인별로 관리한다.','필요에 따라 길드와 거래하거나 임시 파티를 구성한다.'],members:['브림','류이담','아슈','아렌','베른','이델','차무결']}
+};
+// Public character archive only. Floor records are initial snapshots.
+const P = [
+['도무진','', 'AEGIS','32세','인간','지구 · 대한민국',29,2,'철벽수호자','길드장 · 메인 탱커',188,'','대한민국 육군 장교(대위) 출신. 책임감 있는 지휘로 이지스의 전열을 지키는 인물.','대검과 방패를 사용하며 방어막·피해 경감·공격 차단·아군 보호에 특화.','짧은 흑갈색 머리, 갈색 눈, 넓은 어깨와 단련된 체격.','과묵하고 강직하다. 장비와 퇴로를 꼼꼼히 확인하며 따뜻한 국물 음식을 좋아한다. 낮고 차분한 반말.','깨끗한 비누와 마른 나무',''],
+['신해준','','AEGIS','29세','인간','지구 · 대한민국',26,2,'해류술사','마법 딜러 · 광역 제어',183,'','수자원·수리 분야 엔지니어 출신. 냉철한 분석으로 이지스의 공략 전략을 설계한다.','물의 흐름과 수압을 조작해 광역 공격·속박·진로 차단을 수행한다.','단정한 짙은 흑발과 회색 눈. 균형 잡힌 마른 체형.','정돈된 환경과 공략 기록, 커피를 선호한다. 결론부터 말하는 건조한 반말.','차가운 물비누와 시트러스',''],
+['에단 밀러','ETHAN MILLER','AEGIS','28세','인간','지구 · 미국',19,1,'광전사','근접 딜러',187,'','미국 소방관 출신. 밝고 적극적인 성격의 이지스 돌파 담당.','양손 도끼를 사용한다. 전투가 길어질수록 신체 능력과 공격력이 상승하며 전열에 돌파구를 만든다.','짧고 헝클어진 밝은 금발, 푸른 눈, 넓은 어깨와 탄탄한 체격.','훈련과 수리, 새로운 요리를 좋아한다. 농담과 칭찬이 자연스러운 밝은 반말.','깨끗한 비누와 우디 향','','에단'],
+['서이준','','AEGIS','21세','인간','지구 · 대한민국',16,1,'신성술사','힐러 · 지원',176,'','간호학과 대학생 출신. 이지스의 최연소 핵심 인물로 부상 관리와 치료를 맡는다.','치유·상태이상 해제·보호막·아군 강화에 특화.','짙은 갈색 머리와 연갈색 눈, 순한 눈매와 마른 체형.','다정하고 세심하며 치료 상황에서는 단호하다. 단 음식과 잘 정돈된 치료 도구를 좋아한다.','깨끗한 비누와 옅은 파우더',''],
+['라우렌','LAUREN','UNION','34세','인간','아르델리아',64,3,'성휘기사','길드장 · 전위 탱커',186,'','아르델리아 왕국 기사단 부단장 출신. 노련한 전투 지휘관이자 유니온 길드장.','빛을 두른 검과 방패로 공격과 방어를 겸하며 전열 유지·아군 보호·지휘에 강하다.','짙은 금갈색 머리, 녹안, 건강하게 그을린 피부와 단련된 기사형 체격.','여유롭고 현실적이다. 차를 마시며 검을 손질하는 시간을 즐긴다. 부드러운 존댓말.','비누와 마른 가죽, 햇볕에 말린 천',''],
+['오웬','OWEN','UNION','46세 · 외견 30대 초반','다크엘프','벨라르크',59,3,'정령궁사','원거리 딜러 · 정찰',184,'','과묵한 정령궁사. 유니온의 정찰과 후방 지원을 담당하는 핵심 전력.','정령과 교감해 바람과 자연의 힘을 화살에 부여한다. 장거리 저격·기척 탐지·추적에 능하다.','은백색 머리, 청록색 눈, 짙은 회갈색 피부와 뾰족한 귀. 길고 유연한 체형.','조용한 숲과 높은 곳을 선호하며 활과 화살을 세밀하게 손질한다. 짧고 낮은 반말.','젖은 나무와 서늘한 풀잎',''],
+['진서하','','UNION','26세','인간','지구 · 대한민국',28,2,'결계술사','방어 · 지원',181,'개인 최고 클리어 15층','건축공학 대학원생 출신. 구조적 사고를 결계술에 응용하는 유니온의 지원 전력.','방어 결계·공간 봉쇄·마법 차단·안전지대 확보에 특화.','짙은 흑갈색 머리와 회갈색 눈, 깔끔하고 반듯한 인상.','침착하고 적응력이 뛰어나다. 지도와 건축물, 커피와 디저트를 좋아한다. 편안한 반말.','깨끗한 섬유와 은은한 커피',''],
+['루시엔','LUCIEN','UNION','128세 · 외견 30대 초반','용인족','쿠로모',62,3,'대마도사','광역 마법 딜러',188,'','고위 마법에 정통한 쿠로모 출신 용인족. 복수 속성 마법을 연구하고 운용한다.','고위 주문·복합 마법진·광역 제압에 특화. 높은 마력량과 회복력을 활용한다.','흑청색 머리, 금안과 세로 동공, 검은 용각 및 목선의 비늘.','우아하고 까다로우며 지식과 장비의 완성도를 중시한다. 신랄할 수 있는 존댓말.','향목과 오래된 종이, 따뜻한 마력석',''],
+['바일','VILE','REQUIEM','30세','인간','아르델리아',58,3,'사령술사','길드장 · 소환 및 약화',185,'개인 최고 도달 29층','아르델리아 출신 사령술사. 레퀴엠의 독립성과 내부 질서를 이끄는 길드장.','잔류 사념과 마력을 매개로 사령을 소환하며 저주·약화·전장 방해를 수행한다.','긴 새까만 흑발, 짙은 적갈색 눈, 창백한 피부와 날카로운 얼굴선.','냉소적이고 현실적이다. 조용한 공간과 쓴 차를 선호한다. 느리고 건조한 반말.','차가운 향목과 오래된 책, 쓴 약초',''],
+['네르','NER','REQUIEM','76세 · 외견 20대 중반','흡혈귀','쿠로모',54,3,'그림자집행자','암살 · 기습',179,'개인 최고 도달 29층','과묵한 흡혈귀. 그림자를 활용하는 레퀴엠의 핵심 전력이며 혈액팩으로 흡혈 욕구를 관리한다.','그림자 은신·단거리 이동·기척 차단·빠른 기습에 특화.','짙은 자주빛 흑발, 적안, 창백한 피부와 송곳니. 마르고 날렵한 체형.','개인적인 거리와 조용한 환경을 선호한다. 짧고 직설적인 반말.','차가운 비누, 옅은 철분과 밤공기',''],
+['실라스','SILAS','REQUIEM','63세 · 외견 20대 초반','마족 · 몽마','벨라네스',32,2,'환영술사','감각 교란 · 정신계 제어',181,'개인 최고 도달 18층','장난과 말솜씨가 뛰어난 몽마. 레퀴엠의 환영과 정신계 제어를 담당한다.','감각을 교란하고 허상을 만들어 상대의 판단을 흐린다. 종족적 정신 감응 능력을 지닌다.','보랏빛 광택이 도는 긴 머리와 자안, 작은 검은 마족 뿔. 유연한 체형.','밤의 번화가, 의복과 장신구, 디저트를 즐긴다. 부드럽고 나른한 반말.','달콤한 꽃과 향신료, 서늘한 밤공기',''],
+['한유진','','REQUIEM','23세','인간','지구 · 대한민국',14,1,'탐지술사','정찰 · 정보 수집',174,'개인 최고 도달 8층','뛰어난 관찰력을 가진 지구 출신 탐지술사. 레퀴엠의 위험 감지와 정보 수집을 맡는다.','생명체의 기척·마력 흐름·함정·위험 신호를 감지해 파티의 대비를 돕는다.','짙은 흑갈색 머리와 회갈색 눈, 창백한 피부. 마르고 섬세한 인상.','낯을 가리며 조용한 곳을 선호한다. 수첩과 간식을 챙긴다. 조심스러운 말투.','깨끗한 세제와 종이, 옅은 커피',''],
+['레온','LEON','CERES','36세','인간','노스타나',47,2,'전술기사','제4대 길드장 · 도시 운영',186,'개인 과거 최고 도달 10층','제4대 세레스 길드장. 에르디아의 행정과 질서 유지, 길드 사이의 중재를 맡는다.','검술과 지휘계 스킬을 결합해 아군의 효율을 높이고 전열을 통제한다.','은빛이 감도는 짙은 회색 반묶음 머리, 호박색 눈과 왼쪽 턱선의 흉터.','침착하고 인내심이 강하다. 보고서와 현장 순찰을 챙기며 차와 빵을 즐긴다. 낮은 존댓말.','마른 나무와 향초, 오래된 종이','1층 에르디아 · 세레스'],
+['딜런','DYLAN','CERES','92세 · 외견 30대 중후반','엘프','벨라네스',38,2,'중갑수호자','에르디아 경비대장',188,'개인 과거 최고 도달 20층','에르디아 치안의 실질적인 현장 책임자. 안정적인 도시 방어를 담당한다.','대형 방패와 중갑으로 전열을 유지하고 돌진을 차단하며 아군의 공간을 확보한다.','옅은 금발, 청록색 눈, 뾰족한 귀와 크고 단단한 체격.','과묵하고 엄격하다. 성벽 순찰과 직접 장비 점검을 중시한다. 담백한 반말.','마른 풀과 비누, 차가운 금속','1층 에르디아 · 경비대'],
+['애덤','ADAM','CERES','20세','토끼 수인','오르비스',8,0,'미전직','전령 · 연락 및 안내',175,'개인 과거 최고 도달 5층','오르비스 2세대 주민. 에르디아의 지름길에 밝은 세레스 전령.','빠른 기동과 민감한 청각으로 전달·안내·연락을 수행한다. 비전투 지원 인력.','복슬복슬한 연갈색 머리와 분홍빛 눈, 움직임이 풍부한 토끼 귀.','밝고 친근하며 간식과 심부름을 좋아한다. 당근을 좋아할 것이라는 편견은 싫어한다. 밝은 반말.','세제와 달콤한 과자, 햇볕에 말린 천','1층 에르디아 · 세레스'],
+['브림','BRIM','INDEPENDENT','86세 · 외견 40대 초반','드워프','오르비스',53,3,'마력대장장이','무기·방어구 제작 및 수리',153,'개인 최고 도달 26층','에르디아 장인 거리에서 대장간을 운영하는 오르비스 태생 드워프.','금속과 마석을 가공해 맞춤 장비를 제작하고 수리·복원·마력 회로 보수·개조를 수행한다.','짙은 적갈색 머리와 수염, 황갈색 눈, 구릿빛 피부와 다부진 체형.','투박하고 직설적이며 장비 관리 태도를 중시한다. 새로운 광물과 든든한 음식, 술을 즐긴다.','그을린 나무와 따뜻한 금속, 가죽','1층 에르디아 · 장인 거리의 개인 대장간'],
+['류이담','','INDEPENDENT','27세','인간','지구 · 대한민국',17,1,'교역상인','교역 · 물자 유통',180,'최고 층 9층 · 클리어 기록 별도','개방된 층과 거점을 오가며 물자를 유통하는 지구 출신 상인.','물품 감정·시세 파악·협상·거래 능력에 뛰어나다. 층간 이동은 탑의 규칙을 따른다.','밀크브라운색 머리, 호박빛 갈색 눈과 여우상 눈매.','사교적이고 능글맞다. 거래 장부와 시세를 꼼꼼히 챙기며 흥정을 즐긴다. 밝은 반말.','시트러스와 비누, 가벼운 가죽','개방된 층 및 거점'],
+['아슈','ASH','INDEPENDENT','114세 · 외견 20대 초반','요정족','벨라네스',56,3,'공간술사','공간 제어 · 지원 및 교란',172,'개인 최고 도달 30층','자유롭게 여행하며 흥미로운 의뢰와 탐험에 참여하는 요정족 공간술사.','순간이동·공간 왜곡·위치 교환·임시 통로 생성에 특화. 층간 진입 규칙을 우회할 수 없다.','라벤더빛 백발, 청록색 눈, 섬세한 귀와 접을 수 있는 투명한 요정 날개.','장난스럽고 호기심이 많다. 달콤한 과일과 반짝이는 소품을 좋아한다. 장난기 많은 반말.','싱그러운 풀잎과 과일, 비 온 뒤 꽃잎','탑 내 여러 거점'],
+['아렌','','INDEPENDENT','38세','곰 수인','오르비스',43,2,'마력조리사','여관·식당 운영 · 마력 요리',191,'개인 최고 도달 20층','에르디아 여관 겸 식당 《달빛 쉼터》를 운영하는 온화한 곰 수인.','마력 요리를 제작해 회복 보조·피로 완화·환경 저항 등의 일시적 효과를 제공한다.','짙은 밤갈색 머리, 황갈색 눈, 폭신한 곰 귀와 넓고 탄탄한 체격.','느긋하고 세심하다. 다양한 식재료와 음식 문화를 연구하며 따뜻한 차를 즐긴다. 느긋한 반말.','갓 구운 빵과 따뜻한 나무, 꿀','1층 에르디아 · 달빛 쉼터'],
+['베른','','INDEPENDENT','33세','인간','아르델리아',51,3,'대연금술사','연금술 연구 · 시약 제작',184,'개인 최고 도달 27층','에르디아 외곽에 연구실을 둔 연금술사. 희귀 재료와 마력 물질을 연구한다.','물약·변환약·특수 소모품·연금 장치를 제작하며 전투용 시약과 마력 촉매를 활용한다.','딥 모스 그린 머리, 황금빛 호박색 눈, 나른한 미소와 긴 연구 가운.','호기심이 강하고 토론을 즐긴다. 새로운 이론과 재료에 관심이 많으며 능청스러운 존댓말을 쓴다.','쌉싸름한 약초와 젖은 나무, 약품 향','1층 에르디아 외곽 · 개인 연구실'],
+['이델','','INDEPENDENT','25세','까마귀 수인','벨라네스',37,2,'유적해석자','유적 조사 · 기록 복원',181,'개인 최고 도달 18층','유적의 오래된 문자와 문명의 흔적을 조사하는 까마귀 수인 학자.','고대 문자·석판·마법진·유물 구조의 해독과 함정 분석, 기록 복원에 능하다.','청남색 광택의 칠흑색 머리, 은백색 눈, 검은 깃털과 접을 수 있는 날개.','신중하고 관찰력이 뛰어나다. 기록과 작은 반짝이는 물건을 수집한다. 조용한 존댓말.','마른 종이와 오래된 나무, 잉크','여러 층의 유적'],
+['차무결','','INDEPENDENT','27세','인간','지구 · 대한민국',24,1,'무기술사','독립 등반 · 호위',186,'개인 최고 도달 13층','여러 종류의 무기를 다루며 필요할 때 임시 파티와 의뢰에 참여하는 독립 등반자.','검·창·도끼·단검 등을 상황에 맞게 운용한다. 숙련도는 실전과 훈련으로 발전시킨다.','짙은 검은 머리와 회색 눈, 왼쪽 볼의 점, 길고 단단한 체형.','무뚝뚝하고 현실적이다. 간결한 짐과 철저한 무기 관리를 선호한다. 짧은 반말.','차가운 비누와 마른 나무, 가죽','거점과 개인 공략 층']
+].map(([name,en,guild,age,race,origin,lv,tier,job,role,height,record,intro,ability,looks,lifestyle,scent,base,file])=>({name,en,guild,age,race,origin,lv,tier,job,role,height,record,intro,ability,looks,lifestyle,scent,base,file:file||name}));
+const C = Object.fromEntries(P.map(p=>[p.name,p]));
+// Directional relationship observations; do not assume an unrecorded reciprocal opinion.
+const R = [];
+const rel=(a,rows)=>rows.forEach(([b,type,label,desc])=>R.push({a,b,type,label,desc}));
+rel('도무진',[
+ ['신해준','trust','신뢰하는 참모','분석과 전략을 믿고 맡기며 사람의 생존과 효율 사이의 균형을 함께 논의한다.'],
+ ['에단 밀러','trust','돌파 전력','돌파력과 친화력을 인정하며 무리한 전진을 제지한다.'],
+ ['서이준','support','핵심 힐러','치유 능력을 신뢰하고 위험한 전투에서 보호한다.'],
+ ['라우렌','cooperate','협력·독립','경험과 실력을 인정하되 이지스의 독립성을 유지한다.'],
+ ['오웬','cooperate','정찰 협력','정찰과 궁술에 대한 신뢰가 높다.'],
+ ['바일','caution','신중한 교류','평판만으로 적대하지 않으나 사령술과 레퀴엠에 신중하다.'],
+ ['레온','cooperate','행정 협력','신규 등반자 지원과 행정 문제에서 협력한다.'],
+ ['차무결','cooperate','실력 인정','독립 등반자의 실력을 인정하고 소속 선택을 존중한다.']]);
+rel('신해준',[
+ ['도무진','trust','신뢰하는 지휘관','전략을 함께 검토하고 길드장의 최종 책임을 인정한다.'],
+ ['에단 밀러','trust','전술·돌파','즉흥적 행동에 골치 아파하면서도 순간 판단을 인정한다.'],
+ ['서이준','support','작전 조언','능력을 높게 평가하며 개선점과 마력 운용을 조언한다.'],
+ ['라우렌','cooperate','공략 자료 교류','판단력과 유니온의 축적된 전략을 높게 평가한다.'],
+ ['루시엔','cooperate','마법 이론 논쟁','물 마법과 고위 마법의 이론을 놓고 토론한다.'],
+ ['진서하','cooperate','제어·결계 연계','광역 제어와 결계가 잘 맞는 전투 파트너다.'],
+ ['바일','caution','능력 검토','사령술의 통제 가능성과 위험을 확인하려 한다.'],
+ ['차무결','cooperate','임시 작전','독립 전투 능력을 인정하되 행동 패턴 파악에 신중하다.']]);
+rel('에단 밀러',[
+ ['도무진','trust','길드장 신뢰','무사히 돌아오기 위한 지휘라고 이해하고 지시를 따른다.'],
+ ['신해준','trust','계획과 실행','계산적이라고 놀리지만 실전 전략은 신뢰한다.'],
+ ['서이준','support','동료 보호','분위기를 풀어주며 전투에서는 힐러를 적극 보호한다.'],
+ ['라우렌','cooperate','전사 존중','경험과 지휘를 인정하면서 장난스러운 도발도 한다.'],
+ ['오웬','cooperate','정찰 동료','조용한 전투 태도를 좋아하며 자주 말을 건다.'],
+ ['루시엔','banter','티격태격','까다로운 반응을 장난스럽게 받아치지만 실력을 인정한다.'],
+ ['네르','cooperate','거리 존중','성향이 다르지만 상대의 거리를 존중한다.'],
+ ['아렌','trade','단골 손님','달빛 쉼터에서 새로운 메뉴를 즐긴다.'],
+ ['차무결','cooperate','독립 등반자','독립적인 전투 방식을 인정하고 함께 등반하자고 제안한다.']]);
+rel('서이준',[
+ ['도무진','trust','길드장 신뢰','보호를 이해하며 힐러로서 능력을 인정받고자 한다.'],
+ ['신해준','support','치료 조언','치료 우선순위와 마력 관리에 관한 조언을 받는다.'],
+ ['에단 밀러','trust','친근한 동료','편하게 따르며 전투에서의 지원을 신뢰한다.'],
+ ['라우렌','cooperate','경험 존중','공략 경험과 부상 사례에 관심이 많다.'],
+ ['진서하','cooperate','지원계 교류','결계와 치유 연계에 관심을 둔다.'],
+ ['루시엔','support','마법 학습','높은 마법 지식을 배우고 싶어 한다.'],
+ ['아렌','trade','단골 손님','마력 요리와 회복에 관심이 많다.'],
+ ['베른','caution','포션 연구 관심','연구 기술은 인정하지만 위험한 실험은 경계한다.']]);
+rel('라우렌',[
+ ['오웬','trust','오랜 공략 동료','정찰과 전투 판단을 깊이 신뢰한다.'],
+ ['진서하','support','성장 지원','독립적인 길드원으로 평가하며 성장을 지원한다.'],
+ ['루시엔','trust','마법 판단 신뢰','중요한 마법 판단을 맡기며 의견 충돌도 토론으로 해결한다.'],
+ ['도무진','cooperate','길드장 간 협력','지휘 능력을 인정하고 이지스의 독립을 존중한다.'],
+ ['신해준','cooperate','전략 교류','분석 능력과 전략가로서의 가능성을 높게 평가한다.'],
+ ['바일','banter','불편한 협력자','같은 고향 출신으로 서로 일할 때는 실력을 믿지만 평소에는 말다툼이 잦다.'],
+ ['레온','cooperate','도시 협력','에르디아의 안정적인 운영을 신뢰한다.'],
+ ['차무결','cooperate','실력 인정','단독 등반 능력을 인정하지만 고층의 협력을 중시한다.']]);
+rel('오웬',[
+ ['라우렌','trust','신뢰하는 길드장','오랜 공략 과정에서 판단과 태도를 신뢰하게 됐다.'],
+ ['진서하','cooperate','정찰·결계','정찰 정보를 토대로 결계 전투를 연계한다.'],
+ ['루시엔','trust','조용한 동료','마법 실력과 판단을 인정한다.'],
+ ['도무진','cooperate','공략 호흡','책임감과 전투 판단을 신뢰한다.'],
+ ['신해준','cooperate','분석·정찰','전장 제어와 분석에 협력한다.'],
+ ['에단 밀러','banter','성향 차이','활발한 에단의 태도를 다소 귀찮아한다.'],
+ ['바일','caution','신중한 교류','사령술 자체로 적대하지 않지만 망자에 관한 태도를 신중히 본다.'],
+ ['이델','cooperate','기록 교류','유적과 기록 연구에 관심을 갖는다.']]);
+rel('진서하',[
+ ['라우렌','trust','길드장 신뢰','한 명의 길드원으로 평가받으며 성장한다.'],
+ ['오웬','trust','정찰·결계','정보를 바탕으로 결계를 설치하는 호흡이 좋다.'],
+ ['루시엔','support','마법 지도','결계와 마법 이론에 관해 지도받고 질문한다.'],
+ ['도무진','cooperate','같은 지구 출신','서로 다른 생존 방식을 존중한다.'],
+ ['신해준','cooperate','전장 제어 연계','분석적인 성향과 상호 보완하는 능력을 활용한다.'],
+ ['서이준','cooperate','지원계 교류','결계·치유와 지구 출신 지원계 경험을 공유한다.'],
+ ['바일','caution','결계 운용 검토','사령과 결계를 연계할 때 통제 가능성을 확인한다.'],
+ ['이델','cooperate','구조·유적 연구','고대 건축물과 구조의 해석을 논의한다.']]);
+rel('루시엔',[
+ ['라우렌','trust','지휘관 존중','길드장으로서 노련한 판단을 인정한다.'],
+ ['오웬','trust','장수종 동료','시간 감각과 마법에 관한 관심을 공유한다.'],
+ ['진서하','support','결계 지도','구조적 사고방식을 인정해 마법 이론을 가르친다.'],
+ ['도무진','cooperate','전투 지휘 인정','책임감과 지휘 능력을 긍정적으로 평가한다.'],
+ ['신해준','cooperate','마법 이론 논쟁','물의 흐름과 마법 응용에 흥미를 느낀다.'],
+ ['에단 밀러','banter','티격태격','시끄러운 장난에는 짜증을 내도 실전 감각은 인정한다.'],
+ ['바일','cooperate','사령술 연구','고위 마법과 사령술 지식을 교환한다.'],
+ ['베른','cooperate','학술 교류','연금술 연구와 고위 마법을 논의한다.']]);
+rel('바일',[
+ ['네르','trust','핵심 전력','능력과 독립적인 판단을 신뢰한다.'],
+ ['실라스','trust','길드 동료','개인의 전투 방식과 성향을 존중한다.'],
+ ['한유진','support','신입 지도','탐지 능력을 인정하고 성장을 지원한다.'],
+ ['라우렌','banter','불편한 협력자','공동 공략에서는 등을 맡길 수 있지만 평소에는 대화에서 자주 충돌한다.'],
+ ['오웬','cooperate','거리 존중','과거를 캐묻지 않고 서로의 선을 지킨다.'],
+ ['루시엔','cooperate','고위 마법 교류','사령술과 마법에 관한 학술적인 논쟁을 나눈다.'],
+ ['도무진','cooperate','길드장 존중','레퀴엠을 평판만으로 판단하지 않는 태도를 인정한다.'],
+ ['레온','cooperate','도시 질서','에르디아의 질서와 세레스의 권한을 존중한다.']]);
+rel('네르',[
+ ['바일','trust','길드장 신뢰','판단과 경계를 존중한다.'],
+ ['실라스','banter','티격태격','장난을 귀찮아하지만 필요할 때 협력한다.'],
+ ['한유진','support','정찰 동료','위험한 곳에서는 말없이 함께 움직인다.'],
+ ['라우렌','cooperate','전투 협력','성향은 다르지만 지휘와 실력을 인정한다.'],
+ ['오웬','cooperate','은신·정찰','말수가 적은 정찰 동료로 협력하기 편하다.'],
+ ['루시엔','trust','고향의 구면','쿠로모 시절부터 알고 지낸 윗세대 마법사. 연구 이야기는 부담스러워한다.'],
+ ['도무진','cooperate','실력 인정','종족보다 행동을 먼저 보는 태도를 좋게 평가한다.'],
+ ['에단 밀러','banter','성향 차이','활발한 태도에 부담을 느끼지만 선을 존중함을 안다.']]);
+rel('실라스',[
+ ['바일','trust','길드장 신뢰','개인의 방식과 성향을 존중하는 길드장으로 신뢰한다.'],
+ ['네르','banter','장난 상대','반응이 적어 자주 놀리지만 선을 넘지 않는다.'],
+ ['한유진','support','장난·동료','자주 놀리되 외부인이 동료를 함부로 대하는 것은 싫어한다.'],
+ ['딜런','banter','티격태격·협력','같은 벨라네스 출신. 오르비스에서 만나 종족적 선입견을 수정하고 협력한다.'],
+ ['라우렌','banter','장난 상대','반듯한 태도를 장난스럽게 놀린다.'],
+ ['오웬','banter','성향 차이','침묵도 반응으로 이해하며 장난을 건다.'],
+ ['루시엔','caution','마법 지식 인정','학술적 지식은 인정하되 개인 능력의 분석에는 선을 긋는다.'],
+ ['에단 밀러','banter','장난 동료','함께 있으면 농담과 장난이 많아진다.']]);
+rel('한유진',[
+ ['바일','trust','길드장 신뢰','탐지 능력을 인정해 준 길드장으로 의지한다.'],
+ ['네르','trust','조용한 동료','조용히 협력하는 것을 편하게 느낀다.'],
+ ['실라스','banter','장난 상대','장난에 당황하면서도 동료로 신뢰한다.'],
+ ['라우렌','cooperate','실력 존중','저레벨 등반자를 무시하지 않는 태도를 높게 평가한다.'],
+ ['오웬','cooperate','탐지·정찰','서로의 능력을 연계하기 좋다.'],
+ ['진서하','cooperate','지구 출신 동료','타세계 출신과 자연스럽게 협력하는 모습을 인상적으로 본다.'],
+ ['서이준','cooperate','치료·지원','부드러운 태도와 치료를 편하게 느낀다.'],
+ ['차무결','cooperate','독립 등반자 존중','단독으로 움직이는 능력을 인정한다.']]);
+rel('레온',[
+ ['딜런','trust','치안 책임자','현장 판단과 경비 인력 지휘를 신뢰한다.'],
+ ['애덤','support','전령 지도','성실함을 높게 평가하고 안전한 업무를 배정한다.'],
+ ['도무진','cooperate','등반자 지원','신규 지구인 지원에서 협력한다.'],
+ ['라우렌','cooperate','공략 정보 협력','대규모 공략 및 도시 문제에서 신뢰한다.'],
+ ['바일','cooperate','중립적 관리','도시 규칙을 지키는 한 평판만으로 배척하지 않는다.'],
+ ['오웬','cooperate','정찰 협력','실종자 탐색과 정찰에서 도움을 구한다.'],
+ ['진서하','cooperate','적응력 인정','유니온에서 빠르게 적응한 등반자로 평가한다.'],
+ ['아렌','trade','지역 운영 협력','등반자들에게 숙식과 음식을 제공하는 역할을 신뢰한다.'],
+ ['류이담','trade','상업 교류','교역 활동을 인정하며 도시 질서를 확인한다.']]);
+rel('딜런',[
+ ['레온','trust','오랜 운영 동료','행정과 상황 판단 능력을 깊이 신뢰한다.'],
+ ['애덤','support','전령 보호','안전한 전달 업무를 할 수 있도록 챙긴다.'],
+ ['실라스','banter','티격태격·협력','편견을 수정했고 필요하면 함께 싸울 수 있는 사이.'],
+ ['도무진','cooperate','방어 전력 인정','방어형 전투원으로서 전열 유지 능력을 평가한다.'],
+ ['라우렌','cooperate','전위 지휘 협력','노련한 전투 지휘를 인정한다.'],
+ ['오웬','cooperate','경비·정찰','정확한 정찰 정보를 경비 업무에 활용한다.'],
+ ['바일','cooperate','중립적 치안','도시 내 행동을 기준으로 판단한다.'],
+ ['에단 밀러','caution','전투 방식 경계','돌파력은 인정하지만 전진에 대한 우려가 있다.']]);
+rel('애덤',[
+ ['레온','trust','길드장 존경','세레스의 구성원으로 인정해 주는 길드장을 존경한다.'],
+ ['딜런','support','경비대장 신뢰','엄격한 태도와 경비 경험을 신뢰한다.'],
+ ['도무진','cooperate','신규 등반자 교류','지구 출신과 오르비스의 문화 차이에 관심 있다.'],
+ ['서이준','cooperate','친근한 지인','비슷한 나이의 지구 출신 등반자로 친근하게 대한다.'],
+ ['한유진','cooperate','조용한 지인','함께 있어도 부담이 적다.'],
+ ['실라스','banter','장난 상대','귀 움직임을 보고 놀리는 장난에 투덜댄다.'],
+ ['네르','cooperate','조용한 협력','필요할 때 도와주는 태도를 신뢰한다.'],
+ ['아렌','trust','오랜 지인','어릴 때부터 익숙한 음식 장인으로 좋아한다.']]);
+rel('브림',[
+ ['레온','trade','장비 거래','세레스와 신뢰를 쌓아온 오랜 장비 거래 상대.'],
+ ['딜런','trade','중갑 단골','철저히 관리한 장비를 맡기는 단골이다.'],
+ ['도무진','trade','방패·방어구','장비를 제대로 사용하고 관리하는 고객.'],
+ ['라우렌','trade','기사 장비','몸과 무기 습관을 잘 이해하는 장비 고객이다.'],
+ ['오웬','trade','활·화살촉','특수 소재와 정밀 장비를 주문하는 고객.'],
+ ['루시엔','cooperate','마력 회로','마력 장비와 마력 회로 제작을 논의한다.'],
+ ['바일','trade','사령계 장비','까다로운 사령 마법용 장비 의뢰에 관심을 보인다.'],
+ ['류이담','trade','소재 교역','가격을 두고 다투기도 하는 주요 금속·마석 공급처.'],
+ ['아렌','trade','식사·도구 수리','식사를 챙겨주는 대가로 조리 도구를 손봐준다.'],
+ ['베른','cooperate','소재 가공 협력','금속과 마력 처리에서 협력하지만 위험한 실험에는 신중하다.'],
+ ['이델','cooperate','고대 금속 복원','고대 소재와 제작법을 함께 연구한다.'],
+ ['차무결','trade','무기 제작·시험','다양한 무기를 다루는 고객이며 신작 무기의 실전 시험을 의뢰하기도 한다.']]);
+rel('아슈',[
+ ['류이담','trade','운송 협력 제안','공간 마법을 사용하는 운송 협력의 조건을 논의한다.'],
+ ['루시엔','cooperate','공간 마법 이론','공간 마법에 관해 의견을 주고받는다.'],
+ ['진서하','cooperate','결계·공간','결계와 공간 제어의 상호 보완성을 활용한다.'],
+ ['레온','caution','도시 질서 주의','무단 공간 이동에 관한 도시 규칙을 안내받았다.'],
+ ['애덤','banter','심부름·장난','장난을 걸면서도 전달 업무를 돕는다.'],
+ ['브림','trade','공간 장비 주문','공간 마법 적용 장비를 의뢰한다.'],
+ ['베른','cooperate','공간 격리 연구','실험 공간 격리를 돕지만 위험한 연구는 피한다.'],
+ ['이델','cooperate','유적 공간 조사','비정상적 공간 구조를 조사할 때 협력한다.'],
+ ['차무결','banter','흥미로운 등반자','독립 탐사에 관심을 가지고 말을 건다.'],
+ ['실라스','banter','장난 경쟁','서로를 속이는 장난을 즐기는 사이.'],
+ ['오웬','cooperate','숲·정령 관심','정령과 숲에 관한 이야기를 듣는다.']]);
+rel('베른',[
+ ['브림','cooperate','연금 장치 연구','금속 가공과 연금 장치 제작을 함께 논의한다.'],
+ ['류이담','trade','실험 재료 공급','희귀 약재·촉매를 거래한다.'],
+ ['아슈','cooperate','공간 마법 연구','공간 마법을 활용한 연구에 관심이 있다.'],
+ ['아렌','trade','마력 식재료','식재료 성질에 대해 논의하고 식사를 챙긴다.'],
+ ['이델','cooperate','고대 연금술','고대 연금술 자료와 유적 장치를 공동 조사한다.'],
+ ['차무결','trade','소모품 거래','전투용 소모품과 시약을 구매하는 고객.'],
+ ['레온','caution','안전 규정','연구 안전 규정에 관해 의견이 다를 수 있으나 관리 권한을 인정한다.'],
+ ['딜런','caution','현장 안전','실험 사고 대응 및 경비 문제에서 접점이 있다.'],
+ ['루시엔','cooperate','마법·연금술','고위 마법과 연금술의 관계에 대해 토론한다.'],
+ ['바일','cooperate','사령술 연구 교류','사령술과 생명 변환의 차이를 논의한다.'],
+ ['신해준','cooperate','물질 분석','물질과 액체의 성질, 지구 과학 지식에 관심이 있다.']]);
+rel('이델',[
+ ['베른','cooperate','고대 기술 연구','고대 마도기술과 연금술 자료를 함께 검증한다.'],
+ ['류이담','trade','유물 거래','유물 및 필사본의 거래 정보를 얻는다.'],
+ ['아렌','trade','달빛 쉼터 단골','식사와 휴식을 취하며 고대 식문화 이야기를 나눈다.'],
+ ['브림','cooperate','복원 작업','고대 금속과 제작 기술 해석에 협력한다.'],
+ ['아슈','cooperate','공간 유적 조사','고대 공간 마법에 관한 정보를 공유한다.'],
+ ['루시엔','cooperate','고대 마법진','고위 마법과 고대 마법진의 차이를 논의한다.'],
+ ['바일','cooperate','장례 문명 연구','사령술과 장례 문화의 기록을 교환한다.'],
+ ['레온','cooperate','위험 유물 보고','유적에서 발견한 위험 물품과 정보를 보고한다.'],
+ ['딜런','cooperate','유물 운송·보관','위험 유물의 안전한 운송에 협력한다.'],
+ ['차무결','trade','탐사 호위','유적 탐사 시 호위와 전투 지원을 의뢰한다.'],
+ ['오웬','cooperate','문명 기록 교류','기록을 다룰 때 당사자의 경험을 존중한다.']]);
+rel('차무결',[
+ ['도무진','cooperate','독립 존중','이지스의 생존 방식을 인정하지만 독립적인 등반 방식을 선택한다.'],
+ ['신해준','cooperate','임시 파티 경험','과거 임시 파티로 협력했고 판단을 신뢰한다.'],
+ ['브림','trade','무기 수리·개조','무기 취향을 이해하는 단골 장인.'],
+ ['아렌','trade','달빛 쉼터 단골','등반 후 식사와 휴식을 해결한다.'],
+ ['류이담','trade','장비·물자 거래','흥정에는 피곤해하지만 정보는 유용하게 여긴다.'],
+ ['이델','cooperate','탐사 호위','유적 조사 의뢰를 함께 수행한 경험이 있다.']]);
+const TYPE = {
+  trust:{name:'신뢰 · 동료',color:'#80c6ff'},
+  cooperate:{name:'협력 · 존중',color:'#d3b37a'},
+  support:{name:'지도 · 지원',color:'#80cdb3'},
+  trade:{name:'거래 · 교류',color:'#b5c5d4'},
+  banter:{name:'티격태격',color:'#b99aeb'},
+  caution:{name:'경계 · 견해차',color:'#e2a28f'}
+};
+
+</script>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const gs=g=>`--accent:${G[g].color};--rgb:${G[g].rgb}`;
+const em=(g,extra='')=>G[g].logo?`<span class="emblem ${extra}" style="--logo:url('${asset(G[g].logo)}')" aria-hidden="true"></span>`:`<span class="emblem none ${extra}" aria-hidden="true">✧</span>`;
+function photo(p,extra='',lazy=true){return `<div class="img-box ${extra}" style="${gs(p.guild)}"><span class="fallback-text" aria-hidden="true">${esc(p.name.slice(0,1))}</span><img src="${asset(p.file)}" alt="${esc(p.name)} 초상화" ${lazy?'loading="lazy"':''} decoding="async"></div>`;}
+const tier=p=>p.tier===0?'미전직':p.tier+'차 · '+p.job;
+const nav=['home','world','tower','guilds','people','relations'];
+let view=nav.includes(location.hash.slice(1))?location.hash.slice(1):'home', guild='AEGIS', filter='all', q='', order='guild', focus=null, sel=null, currentProfile=null, currentTab='profile';
+function head(eng,ko,desc,side=''){return `<div class="page-head"><div><div class="eyebrow">${esc(ko)}</div><h1>${eng}</h1><p>${esc(desc)}</p></div>${side?'<span class="label">'+esc(side)+'</span>':''}</div>`;}
+function home(){
+ return `<section class="hero">
+  <div class="hero-copy"><div class="eyebrow">CLIMBER ARCHIVE</div><h1>ORBIS</h1><h2>탑에서 살아남기 시뮬레이터</h2><p>새로운 세계에 오신 것을 환영합니다, 등반자님. 당신은 어디까지 올라갈 수 있습니까?</p>
+  <div class="hero-actions"><button class="btn primary" data-view="tower">등반 기록 열람 <span>↗</span></button><button class="btn" data-view="guilds">길드 기록</button><button class="btn" data-view="relations">인물 관계도</button></div></div>
+  <div class="hero-art">${['도무진','라우렌','바일','레온'].map((n,i)=>{const p=C[n];return `<button class="hero-slice" style="${gs(p.guild)};--shift:${[0,40,-25,25][i]}px" data-profile="${esc(n)}" aria-label="${esc(n)} 프로필 열기">${photo(p,'',false)}<div class="slice-text"><span>${p.guild}</span><strong>${esc(n)}</strong></div></button>`;}).join('')}</div></section>
+  <div class="archive-links"><button class="archive-shortcut" data-view="world"><span><span class="shortcut-k">오르비스의 세계</span><strong>WORLD GUIDE</strong></span><span class="shortcut-num">05<small>SAFE ZONES ↗</small></span></button><button class="archive-shortcut" data-view="tower"><span><span class="shortcut-k">공개 층별 도감</span><strong>FLOOR ARCHIVE</strong></span><span class="shortcut-num">99<small>FLOOR RECORDS ↗</small></span></button></div>
+  <div class="section-bar"><div><h2>FACTIONS</h2><p>소속 및 길드</p></div><button class="link-btn" data-view="guilds">전체 길드 ↗</button></div>
+  <div class="faction-grid">${Object.keys(G).map(g=>`<button class="faction-tile" data-guild="${g}" style="${gs(g)}">${em(g)}<span class="k">${G[g].name}</span><strong>${g==='INDEPENDENT'?'INDEPENDENT':g}</strong><small>${G[g].kind}</small></button>`).join('')}</div>
+  <div class="section-bar"><div><h2>KEY FIGURES</h2><p>길드 대표 인물</p></div><button class="link-btn" data-view="people">인물 도감 ↗</button></div><div class="char-grid">${['도무진','라우렌','바일','레온'].map(n=>card(C[n])).join('')}</div>`;
+}
+function card(p){return `<button class="char-card" data-profile="${esc(p.name)}" style="${gs(p.guild)}" aria-label="${esc(p.name)} 상세 프로필"><div class="char-photo">${photo(p)}<div class="card-top"><span class="card-guild">${p.guild==='INDEPENDENT'?'무소속':p.guild}</span><span class="card-level">Lv.${p.lv}</span></div><div class="card-mark">${em(p.guild)}</div></div><div class="char-info"><span class="job">${esc(tier(p))}</span><strong class="name">${esc(p.name)}<span>↗</span></strong><small class="role">${esc(p.role)}</small></div></button>`;}
+function guilds(){
+ const g=G[guild];
+ let stat = g.clear?`<div class="caps">최고 클리어 / 도달</div><strong>${g.clear} / ${g.reached}</strong><p>${g.note}</p>`:
+ g.reached?`<div class="caps">최고 도달</div><strong>${g.reached}</strong><p>${g.note}</p>`:
+ `<div class="caps">활동 형태</div><strong>${guild==='CERES'?'1F':'FREE'}</strong><p>${g.note}</p>`;
+ return head('FACTIONS','길드 및 소속','공략 길드, 관리 길드, 그리고 자신의 길을 선택한 등반자들.')+
+ `<div class="switches" role="group" aria-label="길드 선택">${Object.keys(G).map(k=>`<button class="${k===guild?'active':''}" style="${gs(k)}" data-guild="${k}" aria-pressed="${k===guild}">${em(k)}${G[k].name}</button>`).join('')}</div>
+ <section class="guild-banner" style="${gs(guild)}">${em(guild)}<div><h2>${guild}</h2><div class="sub">${g.name} · ${g.kind}</div><p>${g.description}</p></div><div class="guild-stats">${stat}</div></section>
+ <ul class="guild-points">${g.details.map(d=>`<li>${esc(d)}</li>`).join('')}</ul>
+ <div class="section-bar"><div><h2>${guild==='INDEPENDENT'?'INDEPENDENT FIGURES':'CORE MEMBERS'}</h2><p>${guild==='INDEPENDENT'?'독립 인물':'공개된 핵심 인물'} · ${g.members.length}명</p></div><button class="link-btn" data-view="relations" data-focus-first="${g.leader||''}">관계도 ↗</button></div>
+ <div class="char-grid">${g.members.map(n=>card(C[n])).join('')}</div>`;
+}
+function matching(){
+ let list=P.filter(p=>(filter==='all'||p.guild===filter)&&[p.name,p.en,p.guild,G[p.guild].name,p.origin,p.race,p.job,p.role,p.base].join(' ').toLowerCase().includes(q.toLowerCase().trim()));
+ if(order==='level')list.sort((a,b)=>b.lv-a.lv||a.name.localeCompare(b.name,'ko'));
+ if(order==='name')list.sort((a,b)=>a.name.localeCompare(b.name,'ko'));
+ return list;
+}
+function people(){
+ return head('CHARACTERS','인물 도감','공개 프로필에서 등반자의 출신, 직업, 능력과 활동 기록을 확인하세요.',P.length+' FIGURES')+
+ `<div class="filters"><input id="search" type="search" placeholder="이름, 종족, 직업 검색" aria-label="인물 검색" value="${esc(q)}"><select id="filter" aria-label="소속 선택"><option value="all">전체 소속</option>${Object.keys(G).map(g=>`<option value="${g}" ${g===filter?'selected':''}>${G[g].name}</option>`).join('')}</select><select id="order" aria-label="정렬"><option value="guild" ${order==='guild'?'selected':''}>소속순</option><option value="level" ${order==='level'?'selected':''}>레벨순</option><option value="name" ${order==='name'?'selected':''}>이름순</option></select><span id="count" class="count"></span></div><div class="char-grid" id="people-grid"></div>`;
+}
+function updatePeople(){
+ const p=matching();$('#count').textContent=p.length+' / '+P.length;
+ $('#people-grid').innerHTML=p.length?p.map(card).join(''):'<div class="empty" style="grid-column:1/-1">검색 결과가 없습니다.</div>';
+}
+const pairKey=(a,b)=>[P.findIndex(p=>p.name===a),P.findIndex(p=>p.name===b)].sort((x,y)=>x-y).join('-');
+const allPairs=Object.values(R.reduce((acc,r)=>{let key=pairKey(r.a,r.b);if(!acc[key])acc[key]={key,a:r.a,b:r.b,edges:[]};acc[key].edges.push(r);return acc;},{}));
+const byPair=Object.fromEntries(allPairs.map(x=>[x.key,x]));
+const neighbors=n=>allPairs.filter(e=>e.a===n||e.b===n).map(e=>({...e,other:e.a===n?e.b:e.a}));
+const labelFor=t=>({trust:'신뢰',cooperate:'협력',support:'지원',trade:'거래',banter:'티격태격',caution:'경계'})[t];
+const overviewPairs=[
+ ['도무진','신해준'],['도무진','에단 밀러'],['도무진','서이준'],['라우렌','오웬'],['라우렌','진서하'],['라우렌','루시엔'],
+ ['바일','네르'],['바일','실라스'],['바일','한유진'],['레온','딜런'],['레온','애덤'],
+ ['도무진','라우렌'],['라우렌','바일'],['바일','레온'],['신해준','진서하'],['루시엔','네르'],['실라스','딜런'],['브림','류이담'],['브림','베른'],['아렌','애덤'],['베른','이델'],['이델','차무결'],['아슈','실라스']
+];
+function node(n,x,y,W,H,cl=''){
+ const p=C[n];return `<button class="node ${cl}" data-focus="${esc(n)}" style="${gs(p.guild)};left:${x/W*100}%;top:${y/H*100}%" aria-label="${esc(n)} 관계도 보기">${photo(p,'node-photo',false)}<strong>${esc(n)}</strong><small>${p.guild==='INDEPENDENT'?'무소속':p.guild} · Lv.${p.lv}</small></button>`;
+}
+function cluster(g,x,y,w,h,W,H){
+ return `<div class="cluster ${g==='INDEPENDENT'?'ind':''}" style="${gs(g)};left:${x/W*100}%;top:${y/H*100}%;width:${w/W*100}%;height:${h/H*100}%"><h3>${g==='INDEPENDENT'?'INDEPENDENT · 무소속':g+' · '+G[g].name}</h3></div>`;
+}
+function route(pair,coords,mode,selection,center){
+ let primary=pair.edges.find(e=>e.a===center)||pair.edges[0];
+ let a=coords[primary.a],b=coords[primary.b];if(!a||!b)return '';
+ let ax=a.x,ay=a.y-13,bx=b.x,by=b.y-13,dx=bx-ax,dy=by-ay,d=Math.hypot(dx,dy)||1;
+ const ar=mode==='focus'&&primary.a===center?65:35,br=mode==='focus'&&primary.b===center?65:35;
+ const x1=ax+dx/d*ar,y1=ay+dy/d*ar,x2=bx-dx/d*br,y2=by-dy/d*br;
+ let path=`M ${x1} ${y1} L ${x2} ${y2}`;
+ // The overview uses orthogonal routes for long cross-group connections.
+ if(mode==='overview'&&Math.abs(dy)<40&&Math.abs(dx)>170){let bend=Math.min(ay,by)-57;path=`M ${x1} ${y1} L ${x1} ${bend} L ${x2} ${bend} L ${x2} ${y2}`;}
+ if(mode==='overview'&&Math.abs(dy)>160&&Math.abs(dx)>175){let bend=ay+(by-ay)*.46;path=`M ${x1} ${y1} L ${x1} ${bend} L ${x2} ${bend} L ${x2} ${y2}`;}
+ let type=primary.type, color=TYPE[type].color, mutual=pair.edges.some(e=>e.a===primary.b&&e.b===primary.a);
+ const label=mode==='focus'?(primary.label.length>9?labelFor(type):primary.label):labelFor(type);
+ let lx=ax+dx*.52,ly=ay+dy*.52-7;
+ const isLeaderLink=mode==='overview'&&G[C[primary.a].guild].leader===primary.a&&G[C[primary.b].guild].leader===primary.b;
+ if(isLeaderLink&&Math.abs(dy)<40){lx=(ax+bx)/2;ly=Math.min(ay,by)-63;}
+ let showText=mode==='focus' || selection===pair.key || isLeaderLink;
+ return `<path class="edge ${selection===pair.key?'selected':''}" data-edge="${pair.key}" d="${path}" stroke="${color}" ${type==='caution'?'stroke-dasharray="5 4"':''} ${mode==='focus'?'marker-end="url(#arr-'+type+')"'+(mutual?' marker-start="url(#arr-'+type+')"':''):''}/><path class="hit" data-edge="${pair.key}" d="${path}"><title>${esc(primary.a+' → '+primary.b+' · '+primary.label)}</title></path>${showText?`<text class="edge-label" text-anchor="middle" x="${lx}" y="${ly}">${label}</text>`:''}`;
+}
+function mapMarkup(){
+ const W=1120,H=focus?780:720,coords={},nodes=[],clusters=[];
+ let pairs=[];
+ if(focus){
+  const near=neighbors(focus);
+  coords[focus]={x:W/2,y:H/2};
+  nodes.push(node(focus,W/2,H/2,W,H,'central'));
+  near.forEach((p,i)=>{let ang=-Math.PI/2+2*Math.PI*i/near.length;let x=W/2+450*Math.cos(ang),y=H/2+305*Math.sin(ang);coords[p.other]={x,y};nodes.push(node(p.other,x,y,W,H,'related'+(selectOther()===p.other?' selected':'')));});
+  pairs=near;
+ }else{
+  const keys=['AEGIS','UNION','REQUIEM','CERES'];
+  keys.forEach((g,i)=>{let x=20+i*275;clusters.push(cluster(g,x,24,255,319,W,H));const mem=G[g].members;mem.forEach((n,j)=>{let px=j===0?x+127.5:x+127.5+(j-(mem.length/2))*82,py=j===0?130:266;coords[n]={x:px,y:py};nodes.push(node(n,px,py,W,H,j===0?'leader':''));});});
+  clusters.push(cluster('INDEPENDENT',20,438,1080,248,W,H));
+  G.INDEPENDENT.members.forEach((n,i)=>{let x=95+155*i,y=565;coords[n]={x,y};nodes.push(node(n,x,y,W,H));});
+  pairs=overviewPairs.map(([a,b])=>byPair[pairKey(a,b)]).filter(Boolean);
+ }
+ const defs=Object.entries(TYPE).map(([k,t])=>`<marker id="arr-${k}" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${t.color}"/></marker>`).join('');
+ return `<div class="map-stage ${focus?'focused':''}">${clusters.join('')}<svg class="map-lines" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs>${defs}</defs>${pairs.map(e=>route(e,coords,focus?'focus':'overview',sel,focus)).join('')}</svg>${nodes.join('')}</div>`;
+}
+function selectOther(){const p=byPair[sel];return p&&focus?(p.a===focus?p.b:p.a):null;}
+function relationDetail(pair){
+ if(!pair)return '<div class="rel-detail"><p>관계선 또는 관계 목록을 선택하면 상세 기록을 확인할 수 있습니다.</p></div>';
+ const es=focus?[...pair.edges].sort((a,b)=>(a.a===focus?-1:1)-(b.a===focus?-1:1)):pair.edges;
+ const other=focus?(pair.a===focus?pair.b:pair.a):pair.b;
+ return `<div class="rel-detail"><h3>${esc(pair.a)} · ${esc(pair.b)}</h3>${es.map(e=>`<div class="desc" style="--edge:${TYPE[e.type].color}"><b>${esc(e.a)} → ${esc(e.b)} · ${esc(e.label)}</b><p>${esc(e.desc)}</p></div>`).join('')}<button class="btn" data-focus="${esc(other)}">${esc(other)} 중심으로 보기 ↗</button></div>`;
+}
+function mapSide(){
+ if(!focus){
+  return `<div><div class="eyebrow">전체 관계도</div><h3>등반자 22명</h3><p>대표적인 관계선을 중심으로 구성한 전체 지도입니다. 무소속은 분류이며 하나의 조직이 아닙니다.</p></div>${relationDetail(byPair[sel])}`;
+ }
+ const p=C[focus],near=neighbors(focus);
+ return `<div class="side-head" style="${gs(p.guild)}">${photo(p,'',false)}<div><strong>${esc(p.name)}</strong><small>${G[p.guild].name} · Lv.${p.lv} · ${esc(p.job)}</small><button data-profile="${esc(p.name)}">상세 프로필 ↗</button></div></div><div><div class="count" style="margin:0 0 8px">연결 인물 ${near.length}명</div><div class="relation-list">${near.map(r=>{let e=r.edges.find(e=>e.a===focus)||r.edges[0];return `<button data-edge="${r.key}" class="${r.key===sel?'active':''}" style="--edge:${TYPE[e.type].color}"><i></i><span><b>${esc(r.other)}</b><small>${esc(e.label)}${e.a!==focus?' · 상대 관점':''}</small></span><span style="flex:0;color:var(--edge)">↗</span></button>`;}).join('')}</div></div>${relationDetail(byPair[sel])}`;
+}
+function relations(){
+ return head('RELATION MAP','인물 관계도','인물을 누르면 중심 관계도가 열립니다. 관계선을 선택해 양쪽의 공개된 관계 기록을 확인하세요.')+
+ `<div class="map-tools"><button class="btn ${!focus?'active':''}" data-map="all">전체 관계도</button><select id="focusSelect" aria-label="중심 인물 선택"><option value="">중심 인물 선택</option>${Object.keys(G).map(g=>`<optgroup label="${G[g].name}">${G[g].members.map(n=>`<option value="${esc(n)}" ${focus===n?'selected':''}>${esc(n)}</option>`).join('')}</optgroup>`).join('')}</select>${focus?`<button class="btn" data-profile="${esc(focus)}">프로필 열기 ↗</button>`:''}</div><div class="legend">${Object.entries(TYPE).map(([k,t])=>`<span style="--edge:${t.color}"><i></i>${t.name}</span>`).join('')}</div>
+ <div class="map-hint">${focus?'화살표는 기록의 관점을 나타냅니다. 양방향 화살표는 양쪽 기록이 있음을 뜻합니다.':'전체 지도는 주요 관계만 표시합니다. 개별 인물을 선택하면 연결 인물을 더 자세히 확인할 수 있습니다.'} · 작은 화면에서는 지도를 좌우로 이동할 수 있습니다.</div>
+ <div class="map-layout"><div class="map-shell" id="mapShell" aria-label="인물 관계도">${mapMarkup()}</div><aside class="side-panel" id="mapSide">${mapSide()}</aside></div>`;
+}
+function updateEdge(key){
+ if(!byPair[key])return;
+ sel=key;const shell=$('#mapShell'),left=shell.scrollLeft,top=shell.scrollTop;
+ shell.innerHTML=mapMarkup();shell.scrollLeft=left;shell.scrollTop=top;$('#mapSide').innerHTML=mapSide();installImageFallbacks(shell);installImageFallbacks($('#mapSide'));
+}
+function render(top=true){
+ $('#main').className='view';
+ $('#main').innerHTML=({home,world,tower,guilds,people,relations})[view]();
+ document.querySelectorAll('.nav button').forEach(b=>{b.classList.toggle('active',b.dataset.view===view);if(b.dataset.view===view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
+ if(view==='people')updatePeople();
+ if(view==='tower')updateTower();
+ if(view==='relations'&&focus){let shell=$('#mapShell');requestAnimationFrame(()=>shell.scrollLeft=(shell.scrollWidth-shell.clientWidth)/2);}
+ installImageFallbacks($('#main'));
+ if(top)window.scrollTo({top:0,behavior:'instant'});
+}
+function setView(v){
+ if(!nav.includes(v))return;
+ view=v;history.replaceState(null,'','#'+v);render(true);
+}
+function setFocus(n){
+ if(!C[n])return;focus=n;sel=null;setView('relations');
+}
+function installImageFallbacks(root){
+ root.querySelectorAll('img').forEach(im=>{im.addEventListener('error',()=>im.classList.add('failed'),{once:true});if(im.complete&&!im.naturalWidth)im.classList.add('failed');});
+}
+function profileFields(fields){
+ return '<dl class="profile-fields">'+fields.filter(a=>a[1]).map(([k,v,wide])=>`<div class="${wide?'wide':''}"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')+'</dl>';
+}
+function profilePanel(p){
+ if(currentTab==='profile')return profileFields([['나이',p.age],['키',p.height+' cm'],['종족',p.race],['출신',p.origin],['소속',G[p.guild].name],['역할',p.role],['활동 거점',p.base,true],['공략 이력',p.record,true]])+`<h3>외형</h3><p>${esc(p.looks)}</p>`;
+ if(currentTab==='ability')return profileFields([['레벨','Lv.'+p.lv],['전직',tier(p)],['포지션',p.role,true]])+`<h3>주요 능력</h3><p>${esc(p.ability)}</p>`;
+ if(currentTab==='life')return `<h3>성격 · 일상 · 말투</h3><p>${esc(p.lifestyle)}</p><h3>체향</h3><p>${esc(p.scent)}</p>`;
+ const near=neighbors(p.name);
+ return `<h3>연결 인물 ${near.length}명</h3><div class="relation-list" style="max-height:245px">${near.map(e=>{const r=e.edges.find(r=>r.a===p.name)||e.edges[0];return `<button data-profile-rel="${esc(p.name)}" data-pair="${e.key}" style="--edge:${TYPE[r.type].color}"><i></i><span><b>${esc(e.other)}</b><small>${esc(r.label)}${r.a!==p.name?' · 상대 관점':''}</small></span>↗</button>`;}).join('')}</div><button class="btn" data-profile-map="${esc(p.name)}">전체 연결 관계 확인 ↗</button>`;
+}
+function drawProfile(){
+ let p=C[currentProfile];
+ $('#profile-body').innerHTML=`<div class="profile-wrap" style="${gs(p.guild)}"><div class="profile-visual img-box"><span class="fallback-text" aria-hidden="true">${esc(p.name.slice(0,1))}</span><img src="${asset(p.file)}" alt="${esc(p.name)} 초상화"><div class="profile-flag">${em(p.guild)}<strong>${p.guild==='INDEPENDENT'?'INDEPENDENT':p.guild}</strong><small>${G[p.guild].name}</small></div></div><div class="profile-content"><div class="p-eyebrow">${esc(p.en||G[p.guild].kind)}</div><h2>${esc(p.name)}</h2><div class="profile-sub">Lv.${p.lv} / ${esc(tier(p))}</div><p class="profile-blurb">${esc(p.intro)}</p><div class="profile-tabs" role="tablist" aria-label="프로필 세부 정보">${[['profile','PROFILE'],['ability','ABILITY'],['life','LIFESTYLE'],['relation','RELATIONS']].map(([k,n])=>`<button role="tab" class="${currentTab===k?'active':''}" aria-selected="${currentTab===k}" data-profile-tab="${k}">${n}</button>`).join('')}</div><div class="profile-tabpanel" role="tabpanel">${profilePanel(p)}</div></div></div>`;
+ installImageFallbacks($('#profile-body'));
+}
+function openProfile(n){
+ if(!C[n])return;currentProfile=n;currentTab='profile';drawProfile();const d=$('#profile');if(!d.open)d.showModal();document.body.style.overflow='hidden';
+}
+function closeProfile(){const d=$('#profile');if(d.open)d.close();}
+$('#profile').addEventListener('close',()=>{document.body.style.overflow='';});
+$('#profile').addEventListener('click',e=>{if(e.target===$('#profile')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeProfile();}});
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-view],[data-guild],[data-profile],[data-focus],[data-edge],[data-map],[data-profile-tab],[data-profile-map],[data-profile-rel],.close');if(!t)return;
+ if(t.classList.contains('close')){closeProfile();return}
+ if(t.dataset.profileTab){currentTab=t.dataset.profileTab;$('#profile-body .profile-tabs').querySelectorAll('button').forEach(b=>{b.classList.toggle('active',b.dataset.profileTab===currentTab);b.setAttribute('aria-selected',b.dataset.profileTab===currentTab)});$('.profile-tabpanel').innerHTML=profilePanel(C[currentProfile]);return}
+ if(t.dataset.profileMap){closeProfile();setFocus(t.dataset.profileMap);return}
+ if(t.dataset.profileRel){closeProfile();focus=t.dataset.profileRel;sel=t.dataset.pair;setView('relations');return}
+ if(t.dataset.profile){openProfile(t.dataset.profile);return}
+ if(t.dataset.edge){updateEdge(t.dataset.edge);return}
+ if(t.dataset.focus){setFocus(t.dataset.focus);return}
+ if(t.dataset.map==='all'){focus=null;sel=null;setView('relations');return}
+ if(t.dataset.guild){guild=t.dataset.guild;setView('guilds');return}
+ if(t.dataset.view){if(t.dataset.view==='relations'&&t.hasAttribute('data-focus-first')){focus=t.dataset.focusFirst||null;sel=null}setView(t.dataset.view);return}
+});
+document.addEventListener('input',e=>{if(e.target.id==='search'){q=e.target.value;updatePeople();installImageFallbacks($('#people-grid'));}});
+document.addEventListener('change',e=>{const el=e.target;if(el.id==='filter'){filter=el.value;updatePeople();installImageFallbacks($('#people-grid'));}if(el.id==='order'){order=el.value;updatePeople();installImageFallbacks($('#people-grid'));}if(el.id==='focusSelect'){if(el.value)setFocus(el.value);else{focus=null;sel=null;setView('relations')}}});
+window.addEventListener('hashchange',()=>{let v=location.hash.slice(1);if(nav.includes(v)&&v!==view){view=v;render()}});
+let floorFilter='all', floorQuery='';
+const floorNo=n=>String(n).padStart(2,'0')+'F';
+const zoneRange=z=>floorNo(z[1])+' — '+floorNo(z[2]);
+const floorTactic=d=>ENTRY_RULES[d.n]?'':d.tactic||'';
+function zoneTile(z,i){
+ return `<button class="zone-card" data-zone-to="${i}" data-decor="${String(z[2]).padStart(2,'0')}" style="--zone:${z[4]}"><span class="floor-range">${zoneRange(z)}</span><div class="zone-bottom"><div><strong>${z[5]}</strong><small>권장 Lv.${z[3]}</small></div><b>↗</b></div></button>`;
+}
+function cityTile(n,c){
+ return `<button class="city-card" data-floor="${n}"><div class="city-num">${floorNo(n)}<span class="city-safe">SAFE ZONE</span></div><strong>${esc(c[0])}</strong><p>${esc(c[1])}</p><span class="city-open">기록 열람 ↗</span></button>`;
+}
+function world(){
+ return head('WORLD GUIDE','오르비스의 세계','오르비스의 구역과 거점도시를 확인하고 자신의 등반을 준비하세요.')+
+ `<section><div class="section-bar" style="margin-top:0"><div><h2>TOWER ZONES</h2><p>등반 난이도에 따른 구역</p></div><button class="link-btn" data-view="tower">층별 기록 열람 ↗</button></div><div class="world-note">권장 레벨은 난이도의 기준이며, 별도 제한이 명시된 층을 제외하면 강제 입장 조건이 아닙니다.</div><div class="world-grid">${ZONES.map(zoneTile).join('')}</div></section><section id="cities"><div class="section-bar"><div><h2>SAFE ZONES</h2><p>절대 안전 거점도시</p></div></div><div class="city-grid">${Object.entries(CITIES).map(([n,c])=>cityTile(Number(n),c)).join('')}</div></section>`;
+}
+function tower(){
+ return head('FLOOR ARCHIVE','층별 기록 도감','공개된 1~99층의 기록입니다. 층을 선택해 보스, 환경 및 공략 정보를 확인하세요.','01F — 99F')+
+ `<div class="world-note">권장 레벨은 일반적인 난이도 기준입니다. 별도 입장 조건은 상세 기록을 확인하세요.</div><div class="filters"><input id="floorSearch" type="search" placeholder="층수, 층 이름, 보스 검색…" aria-label="층별 기록 검색" value="${esc(floorQuery)}"><span class="count" id="floorCount"></span></div><div class="tower-filters" id="towerFilters" role="group" aria-label="층별 구역 필터"></div><div class="tower-grid" id="towerGrid"></div><div class="tower-locked"><strong>100F</strong><span>비공개 기록</span><span class="locked-right">ACCESS RESTRICTED</span></div><div class="floor-section-note">층별 기록과 권장 레벨은 이전 초안 기준이며, 최종 설정에 따라 갱신할 예정입니다.</div>`;
+}
+function isSpecial(n){return n===67||n===79||n===98||n===99;}
+function updateTower(){
+ const q=floorQuery.trim().toLowerCase(), exact=q.match(/^0*(\d{1,3})(?:\s*(?:층|f))?$/i);
+ const list=FLOORS.filter(d=>{const z=zoneFor(d.n);return (floorFilter==='all'||(floorFilter==='safe'?!!CITIES[d.n]:floorFilter==='special'?isSpecial(d.n):z===ZONES[Number(floorFilter)]))&&(exact?d.n===Number(exact[1]):(`${d.n}층 ${floorNo(d.n)} ${d.name} ${d.boss} ${d.terrain} ${d.mobs} ${d.risk} ${lvlFor(d.n)} ${z[5]}`).toLowerCase().includes(q))});
+ const opts=[['all','전체','#8de4ed'],...ZONES.map((z,i)=>[String(i),z[0],z[4]]),['safe','거점도시','#98dfc7'],['special','특수 구간','#e2bd79']];
+ $('#towerFilters').innerHTML=opts.map(([id,label,col])=>`<button data-floor-filter="${id}" class="${String(floorFilter)===id?'active':''}" aria-pressed="${String(floorFilter)===id}" style="--zone:${col}">${label}</button>`).join('');
+ $('#floorCount').textContent=list.length+' / 99';
+ $('#towerGrid').innerHTML=list.length?list.map(d=>{
+   const z=zoneFor(d.n), safe=CITIES[d.n],special=isSpecial(d.n);
+   return `<button class="floor-card ${safe?'safe':special?'special':''}" data-floor="${d.n}" style="--zone:${z[4]}" aria-label="${d.n}층 ${esc(d.name)} 상세 기록"><span class="floor-number">${floorNo(d.n)}</span><span class="floor-name"><strong>${esc(d.name)}</strong><small>${safe?'<span class="safe-tag">SAFE ZONE</span>':esc(lvlFor(d.n))}${special?'<span class="special-tag">· 특수</span>':''}</small></span><span class="floor-arrow">↗</span></button>`;
+ }).join(''):'<div class="empty" style="grid-column:1/-1">검색 결과가 없습니다.</div>';
+}
+function floorRow(k,v){return v?`<div class="floor-data-row"><span>${esc(k)}</span><strong>${esc(v)}</strong></div>`:'';}
+function openFloor(n){
+ const d=F[n];if(!d)return;
+ const z=zoneFor(n), city=CITIES[n], rule=ENTRY_RULES[n], tactic=floorTactic(d);
+ const detail=city?
+ floorRow('주요 역할',city[1])+`<h3 style="font-size:13px;color:#a6e1cc;margin-top:20px">주요 시설</h3><div class="floor-city-locations">${city[2].split(',').map(x=>`<span>${esc(x.trim())}</span>`).join('')}</div>`:
+ floorRow('권장 / 입장 레벨',lvlFor(n))+floorRow('보스 · 지배자',d.boss?'《'+d.boss+'》':'미공개')+floorRow('지형',d.terrain)+floorRow('몬스터',d.mobs)+floorRow('위험 요소',d.risk)+(rule?`<div class="floor-rule"><b>ENTRY CONDITION · 입장 조건</b>${esc(rule)}</div>`:'')+(tactic?`<details class="floor-tactic"><summary>공략 정보 열람 (스포일러)</summary><p>${esc(tactic)}</p></details>`:'')+(!d.terrain&&!d.mobs&&!d.risk&&!rule&&!tactic?'<div class="floor-section-note">상세 기록은 추후 갱신 예정입니다.</div>':'');
+ $('#floor-body').style.setProperty('--zone',city?'#98dfc7':z[4]);
+ $('#floor-body').innerHTML=`<div class="floor-heading"><div class="floor-big">${floorNo(n)}</div><div><small>${city?'SAFE ZONE · 절대 안전지대':z[5]}</small><h2>${esc(d.name)}</h2></div></div>${detail}${city?'<button class="btn" data-city-tower="'+n+'" style="margin-top:22px">층별 기록에서 보기 ↗</button>':''}`;
+ if(!$('#floor-dialog').open)$('#floor-dialog').showModal();document.body.style.overflow='hidden';
+}
+function closeFloor(){if($('#floor-dialog').open)$('#floor-dialog').close();}
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-floor],[data-zone-to],[data-floor-filter],[data-city-tower],.floor-close');if(!t)return;
+ if(t.classList.contains('floor-close')){closeFloor();return;}
+ if(t.hasAttribute('data-floor')){openFloor(Number(t.dataset.floor));return;}
+ if(t.hasAttribute('data-zone-to')){floorFilter=t.dataset.zoneTo;floorQuery='';setView('tower');return;}
+ if(t.hasAttribute('data-floor-filter')){floorFilter=t.dataset.floorFilter;updateTower();return;}
+ if(t.hasAttribute('data-city-tower')){const n=Number(t.dataset.cityTower);closeFloor();floorQuery=String(n)+'층';floorFilter='all';setView('tower');return;}
+});
+document.addEventListener('input',e=>{if(e.target.id==='floorSearch'){floorQuery=e.target.value;updateTower();}});
+$('#floor-dialog').addEventListener('close',()=>{document.body.style.overflow='';});
+$('#floor-dialog').addEventListener('click',e=>{if(e.target!==$('#floor-dialog'))return;const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeFloor();});
+
+render(false);
+</script>
+</body>
+</html>
